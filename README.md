@@ -4,13 +4,15 @@ TaskMind, ders ve proje işlerini panolar, listeler ve görevler halinde düzenl
 
 ## Kullanılan diller ve kod dağılımı
 
-| Dil | Kullanım alanı |
-| --- | --- |
-| TypeScript | React arayüzü ve API istemcisi |
-| Python | FastAPI, veritabanı işlemleri ve Gemini entegrasyonu |
-| CSS | Pano düzeni ve görsel stiller |
-| HTML | Web uygulamasının giriş sayfası |
-| Dockerfile | Frontend ve backend imajlarının oluşturulması |
+[GitHub’ın dil istatistikleri](https://api.github.com/repos/aimniv/TaskMind/languages) [6c86bbb](https://github.com/aimniv/TaskMind/tree/6c86bbb) sürümünde toplam **248.241 bayt** kod gösteriyor.
+
+| Dil | Kullanım alanı | Boyut (bayt) |
+| --- | --- | ---: |
+| TypeScript | React arayüzü ve API istemcisi | 165.270 |
+| Python | FastAPI, veritabanı işlemleri ve Gemini entegrasyonu | 61.835 |
+| CSS | Pano düzeni ve görsel stiller | 19.868 |
+| HTML | Web uygulamasının giriş sayfası | 782 |
+| Dockerfile | Frontend ve backend imajlarının oluşturulması | 486 |
 
 ## Mimari
 
