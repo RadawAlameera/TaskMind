@@ -28,17 +28,13 @@ flowchart LR
 
 ## Pano görünümleri
 
-**Pano** sekmesinde başlığa tıklayarak görevi düzenle. Kartın sağındaki onay düğmesi tamamlanma durumunu değiştirir. **Ayrıntılar** sekmesi kapakları, notları ve alt görevleri gösterir. **Takvim** seçili panodaki görevlerin teslim saatlerini 1, 5 veya 7 günlük görünümde gösterir. Haftalık görünüm pazartesi başlar. Boş bir saate tıklayarak o saate görev ekle. Saat belirtilmeyen görevler Tüm gün satırında, tarihi olmayanlar takvimin altındadır.
+**Pano** sekmesinde başlığa tıklayarak görevi düzenle. Kartın sağındaki onay düğmesi tamamlanma durumunu değiştirir. **Ayrıntılar** sekmesi kapakları, notları ve alt görevleri gösterir. Görevlerin tarih ve saatleri kartlarda görünür. Yaklaşan üç açık görev kenar çubuğunda listelenir.
 
 ## Ofis panosunu deneme
 
-Giriş yaptıktan sonra **Ofis şablonunu kullan** seçeneğine tıkla. Her tıklama dört liste ve 11 örnek görev içeren ayrı bir pano oluşturur. Mevcut panolar korunur. Tarihler oluşturma gününe göre ayarlanır. Görev Ekle penceresinde oda, sorumlu kişi, iletişim adresi ve saat girebilir, beş kapaktan birini seçebilir veya fotoğraf yükleyebilirsin. İletişim alanı otomatik e-posta göndermez.
+Giriş yaptıktan sonra **Ofis şablonunu kullan** seçeneğine tıkla. Her tıklama dört liste ve 11 örnek görev içeren ayrı bir pano oluşturur. Mevcut panolar korunur. Tarihler oluşturma gününe göre ayarlanır. Görev Ekle penceresinde oda, sorumlu kişi, iletişim adresi ve saat girebilir, kendi fotoğrafını yükleyebilirsin. İletişim alanı otomatik e-posta göndermez.
 
-### Gmail · Önemli Mailler
-
-Google giriş kurulumuna ek olarak aynı Cloud projesinde Gmail API’yi etkinleştir. OAuth izin ekranına `https://www.googleapis.com/auth/gmail.metadata` kapsamını ekle. Test modunda kullanacağın adresi test kullanıcıları arasına al. `VITE_GOOGLE_CLIENT_ID` ayarından sonra Vite’ı yeniden başlat. Gmail sayfasında **Google ile Gmail'i Bağla** düğmesinden ayrıca izin ver.
-
-Tarayıcı son 20 gelen iletinin gönderen, konu, tarih ve etiket bilgilerini alır. Yıldız, önem ve okunma durumuna göre sıralar. Gövde ve ekleri almaz. Erişim belirteci bellekte tutulur. Seçtiğin iletiyi göreve dönüştürdüğünde görev bilgileri TaskMind’a kaydedilir. Ayrıntılar için [Google yetkilendirme akışına](https://developers.google.com/identity/oauth2/web/guides/use-token-model) ve [Gmail ileti alanlarına](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get) bak.
+Arayüz yazı tiplerini sistemden alır. Fotoğraflar tarayıcıda sıkıştırılarak ilgili kayıtta saklanır. Google ile giriş yalnızca kimlik doğrulaması için kullanılır. Uygulama posta kutusuna erişim istemez.
 
 ## Kurulum
 
@@ -139,6 +135,8 @@ Proje kökündeki `.env.example` alanlarını `.env` dosyana aktar. Gerçek paro
 
 ## Test ve kalite
 
+Son yerel çalıştırmada 36 backend testi geçti, bir uyarı alındı ve uygulama kapsamı %99 ölçüldü. Beş frontend testi, TypeScript kontrolü ve üretim derlemesi geçti.
+
 [Doğrulama notları](docs/dogrulama.md) · [Sunum planı](docs/sunum.md)
 
 Proje kökünden çalıştır.
@@ -183,7 +181,7 @@ Gemini’ye göndereceğin metinde hassas bilgi kullanma. Model tarih veya önce
 
 CI iş akışı Ruff, pytest-cov, pip-audit, frontend kontrolü ve derleme ile Docker imajlarının derlenmesini içerir. SonarCloud’a depoyu bağla. GitHub Settings → Secrets and variables → Actions altında SONAR_TOKEN değerini secret, SONAR_PROJECT_KEY ve SONAR_ORGANIZATION değerlerini repository variable olarak ekle. İki değişken tanımlanmadan analiz işi atlanır. CI tabanlı analiz için SonarCloud otomatik analizini kapat.
 
-**Rapor alanı** — İlk analiz tamamlanınca burada proje bağlantısını, kalite kapısı sonucunu ve gerçek ekran görüntüsünü paylaş.
+**Rapor durumu** — Bu teslimde doğrulanmış SonarCloud raporu bulunmuyor. Analiz tamamlandığında proje bağlantısı, kalite kapısı sonucu, dereceler ve ekran görüntüsü bu bölüme eklenecek.
 
 ## Karşılaşılan zorluklar
 

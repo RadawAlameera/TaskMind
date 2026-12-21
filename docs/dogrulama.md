@@ -14,12 +14,11 @@ Uvicorn ile SQLite ve Vite birlikte çalıştırıldı. Tarayıcıda ZIP’ten a
 
 Güncellemeden önceki SQLite yedeğindeki kullanıcı, pano, liste ve görev kayıtlarının yeni dosyada korunduğu kontrol edildi. Deneme hesapları ve yerel posta dosyaları kaynak arşivine dahil edilmedi.
 
-## Otomatik denetimler
+## Ders sürümünün doğrulaması
 
-Entegrasyon dalında pytest 34 testin geçtiğini, bir uyarı bulunduğunu ve uygulama kapsamının %99 olduğunu bildirdi. Node ile beş yardımcı işlev testi geçti. Ruff, TypeScript ve üretim derlemesi başarılıydı. pip-audit kurulu paketlerde bilinen açık bildirmedi.
-
-Gemini başarı yanıtları ve Google kimlik doğrulaması testlerde taklit edildi. SMTP sunucusuna gerçek ileti gönderilmedi. Docker Compose ve GitHub iş akışı dosyalarının YAML sözdizimi kontrol edildi. Yerel Docker, uzak GitHub Actions ve SonarCloud çalıştırması yapılmadı.
-
-## Ofis panosu güncellemesi
-
-Python 3.12 ile pytest sonucu `36 passed, 1 warning in 18.35s`. Kapsam %99 (728 ifadeden 7 tanesi çalışmadı). Ruff, yedi frontend testi, TypeScript ve Vite üretim derlemesi geçti. Tarayıcıda ayrı bir test hesabıyla kayıt, doğrulama ve giriş tamamlandı. Şablonda dört liste ve 11 görev görüntülendi. Görev formu ve Gmail bağlantı ekranı açıldı. Gmail sıralama testleri örnek verilerle yapıldı. Canlı Google ve Gemini çağrıları denenmedi.
+- Python 3.12, pytest ve pytest-cov ile `36 passed, 1 warning in 19.84s` sonucu alındı. Uygulama kapsamı %99. Toplam 724 ifadeden 7 tanesi çalışmadı.
+- Ruff, beş Node testi, TypeScript ve Vite üretim derlemesi geçti.
+- Çalışan API üzerinde deneme kullanıcısı doğrulamadan önce giriş yaptı. Pano isteği 403 döndü. Yerel geliştirme postasındaki bağlantı için API ilk kullanımda 200, ikinci kullanımda 400 döndü.
+- Şifre değişiminden sonra önceki JWT reddedildi. Yeni şifreyle açılan oturumda görev tekrar okundu. SQLite dosyasında oluşturulan kayıt bulundu. Bütünlük ve yabancı anahtar denetimlerinde hata çıkmadı.
+- Önizlemede 18 kartlı bir sütunla Pano ve Ayrıntılar ekranları denendi. Giriş ekranında istemci kimliği olmadığı için Google düğmesi görünmedi.
+- Google kimlik doğrulama testlerinde doğrulayıcı taklit edildi. Canlı Google, SMTP ve Gemini çağrılarının başarısı doğrulanmadı. GitHub PR sayısı, depo görünürlüğü ve SonarCloud derecesi için dış servis kayıtları gerekli.

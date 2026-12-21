@@ -41,4 +41,4 @@ Doğrulanmamış kullanıcı giriş yapabilir; board, list, task ve AI endpoint'
 - Board, TaskList ve Task için isteğe bağlı due_time (HH:MM), contact_email ve cover_image (yerel kapak yolu veya en fazla 900000 karakterlik JPEG veri adresi).
 - Board ve TaskList için description ve due_date, Task için location ve assignee.
 - POST /api/boards/templates/office doğrulanmış kullanıcı için ayrı bir örnek pano oluşturur. Mevcut panolara dokunmaz.
-- Gmail bağlantısı tarayıcıda ayrı OAuth izni kullanır. Göreve dönüştürme mevcut görev oluşturma endpoint’ini kullanır.
+- Ders sürümünde Google girişi korunur. Posta kutusu ve takvim entegrasyonu yoktur. Eski yerel kapak yolları için API uyumluluğu korunur. Arayüz yalnızca kullanıcının yüklediği JPEG verilerini gösterir.
