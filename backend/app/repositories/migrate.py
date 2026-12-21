@@ -1,9 +1,27 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import MetaData, inspect, select
+from sqlalchemy import DDL, MetaData, inspect, select
+from sqlalchemy.schema import CreateColumn
 
 from app.core.database import Base
 from app.models.entities import AuthToken, Board, Task, TaskList, User
+
+
+def add_card_fields(engine):
+    # Tablo ve kolon adları yalnızca ORM modellerinden gelir.
+    inspector = inspect(engine)
+    with engine.begin() as connection:
+        for model in (Board, TaskList, Task):
+            table = model.__table__
+            if not inspector.has_table(table.name):
+                continue
+            existing = {c["name"] for c in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in existing:
+                    definition = CreateColumn(column).compile(dialect=engine.dialect)
+                    connection.execute(
+                        DDL(f"ALTER TABLE {table.name} ADD COLUMN {definition}")
+                    )
 
 
 def upgrade(engine):
@@ -11,6 +29,7 @@ def upgrade(engine):
     if not inspector.has_table("users") or "token_version" in {
         c["name"] for c in inspector.get_columns("users")
     }:
+        add_card_fields(engine)
         return
     tables = [
         User.__table__,

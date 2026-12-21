@@ -12,8 +12,13 @@ def boards(ws: Workspace = Depends()):
 
 
 @router.post("/boards", response_model=items.Detail, status_code=201)
-def create_board(data: items.Name, ws: Workspace = Depends()):
+def create_board(data: items.BoardInput, ws: Workspace = Depends()):
     return ws.add_board(data)
+
+
+@router.post("/boards/templates/office", response_model=items.Detail, status_code=201)
+def create_office(ws: Workspace = Depends()):
+    return ws.template()
 
 
 @router.get("/boards/{key}", response_model=items.Detail)
@@ -23,7 +28,7 @@ def get_board(key: int, ws: Workspace = Depends()):
 
 @router.patch("/boards/{key}", response_model=items.Detail)
 @router.put("/boards/{key}", response_model=items.Detail)
-def edit_board(key: int, data: items.Name, ws: Workspace = Depends()):
+def edit_board(key: int, data: items.BoardInput, ws: Workspace = Depends()):
     return ws.update(ws.board(key), data)
 
 

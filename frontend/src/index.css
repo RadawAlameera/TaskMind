@@ -469,3 +469,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.office-drawer{margin:0 0 0 auto;width:min(420px,100vw);height:100dvh;max-height:none;max-width:100vw;background:white;box-shadow:-10px 0 60px #25203321;color:var(--tm-text)}
+.office-drawer::backdrop{background:#19172a55;backdrop-filter:blur(3px)}
+.gsi-material-button:disabled{cursor:not-allowed;opacity:.63}
+@media(min-width:1024px) and (max-width:1450px){
+ .tm-sidebar{width:225px}
+ .tm-kanban-scroll>article{min-width:0}
+}

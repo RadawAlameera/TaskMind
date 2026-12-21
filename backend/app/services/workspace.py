@@ -3,6 +3,7 @@ from fastapi import Depends, HTTPException
 from app.core.dependencies import owner_id
 from app.models.entities import Board, Task, TaskList
 from app.repositories.store import Store
+from app.services.office import office_board
 
 
 def missing():
@@ -37,8 +38,11 @@ class Workspace:
         self.column(row.list_id)
         return row
 
+    def template(self):
+        return self.store.save(office_board(self.owner))
+
     def add_board(self, data):
-        return self.store.save(Board(name=data.name, owner_id=self.owner))
+        return self.store.save(Board(owner_id=self.owner, **data.model_dump()))
 
     def add_column(self, key, data):
         return self.store.save(
