@@ -2,12 +2,18 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, Mail, Plus, Trash2, X } from 'lucide-react';
 import type { BoardList, Priority, Subtask, Task } from '../types';
 import { getDefaultTimeRounded, getTodayIsoLocal, isValidEmailInput } from '../utils/taskUtils';
+import { PhotoPicker } from './PhotoPicker';
 
 export interface TaskFormPayload {
   title: string;
   description: string;
   priority: Priority;
   dueDate: string | null;
+  dueTime: string | null;
+  location: string;
+  assignee: string;
+  contactEmail: string;
+  coverImage: string | null;
   listId: string;
   subtasks?: Subtask[];
 }
@@ -39,6 +45,11 @@ export function TaskModal({
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
   const [dueDate, setDueDate] = useState('');
+  const [dueTime, setDueTime] = useState('');
+  const [location, setLocation] = useState('');
+  const [assignee, setAssignee] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [coverImage, setCoverImage] = useState('');
   const [listId, setListId] = useState(defaultListId);
   const [subtasks, setSubtasks] = useState<Subtask[]>([]);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
@@ -51,6 +62,11 @@ export function TaskModal({
       setDescription(task.description);
       setPriority(task.priority);
       setDueDate(task.dueDate ?? '');
+      setDueTime(task.dueTime ?? '');
+      setLocation(task.location ?? '');
+      setAssignee(task.assignee ?? '');
+      setContactEmail(task.contactEmail ?? '');
+      setCoverImage(task.coverImage ?? '');
       setListId(task.listId);
       setSubtasks(task.subtasks);
     } else {
@@ -58,6 +74,11 @@ export function TaskModal({
       setDescription('');
       setPriority('medium');
       setDueDate(getTodayIsoLocal());
+      setDueTime(getDefaultTimeRounded());
+      setLocation('');
+      setAssignee('');
+      setContactEmail('');
+      setCoverImage('');
       setListId(defaultListId || lists[0]?.id || '');
       setSubtasks([]);
     }
@@ -97,12 +118,22 @@ export function TaskModal({
       setError('Lütfen bir liste seçin.');
       return;
     }
+    const emailTrimmed = contactEmail.trim();
+    if (emailTrimmed && !isValidEmailInput(emailTrimmed)) {
+      setError('Lütfen geçerli bir e-posta adresi girin.');
+      return;
+    }
     setError(null);
     await onSubmit({
       title: trimmed,
       description: description.trim(),
       priority,
       dueDate: dueDate || null,
+      dueTime: dueTime || null,
+      location: location.trim(),
+      assignee: assignee.trim(),
+      contactEmail: emailTrimmed,
+      coverImage: coverImage || null,
       listId,
       subtasks: mode === 'edit' ? subtasks : undefined,
     });
@@ -231,7 +262,92 @@ export function TaskModal({
               />
             </div>
 
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="task-time" className="text-sm font-medium text-[var(--tm-text)]">
+                  Saat
+                </label>
+                {dueTime && (
+                  <button
+                    type="button"
+                    onClick={() => setDueTime('')}
+                    className="text-[11px] font-medium text-[var(--tm-text-muted)] hover:text-[var(--tm-accent)] cursor-pointer"
+                  >
+                    Temizle
+                  </button>
+                )}
+              </div>
+              <input
+                id="task-time"
+                type="time"
+                value={dueTime}
+                onChange={(e) => setDueTime(e.target.value)}
+                className="tm-input tabular-nums"
+              />
+            </div>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="task-location" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+                Konum / Oda
+              </label>
+              <input
+                id="task-location"
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Örn. Toplantı Odası A · 5. Kat"
+                className="tm-input"
+                maxLength={100}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="task-assignee" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+                Sorumlu Kişi
+              </label>
+              <input
+                id="task-assignee"
+                type="text"
+                value={assignee}
+                onChange={(e) => setAssignee(e.target.value)}
+                placeholder="Örn. Ayşe Yılmaz"
+                className="tm-input"
+                maxLength={80}
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="task-email" className="text-sm font-medium text-[var(--tm-text)]">
+                E-posta <span className="text-[var(--tm-text-muted)] font-normal">(İsteğe bağlı)</span>
+              </label>
+              {defaultEmail && contactEmail !== defaultEmail && (
+                <button
+                  type="button"
+                  onClick={() => setContactEmail(defaultEmail)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--tm-accent)] hover:underline cursor-pointer"
+                >
+                  <Mail className="w-3 h-3" aria-hidden="true" />
+                  Kendi mailimi ekle
+                </button>
+              )}
+            </div>
+            <input
+              id="task-email"
+              type="email"
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+              placeholder={defaultEmail || 'sorumlu@sirket.com'}
+              className="tm-input"
+              maxLength={254}
+            />
+          </div>
+
+          <PhotoPicker value={coverImage} onChange={setCoverImage} label="Kapak Fotoğrafı" disabled={submitting} />
+
           {mode === 'edit' && (
             <div className="pt-2 border-t border-[var(--tm-border)]">
               <p className="text-sm font-medium text-[var(--tm-text)] mb-2">Alt Görevler</p>

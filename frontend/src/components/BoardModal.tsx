@@ -1,13 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, Mail, X } from 'lucide-react';
+import { getDefaultTimeRounded, getTodayIsoLocal, isValidEmailInput } from '../utils/taskUtils';
+import { PhotoPicker } from './PhotoPicker';
 
 export interface BoardFormPayload {
   title: string;
-  description?: string;
-  dueDate?: string | null;
-  dueTime?: string | null;
-  contactEmail?: string;
-  coverImage?: string | null;
+  description: string;
+  dueDate: string | null;
+  dueTime: string | null;
+  contactEmail: string;
+  coverImage: string | null;
 }
 
 interface BoardModalProps {
@@ -30,17 +32,32 @@ export function BoardModal({
   onClose,
 }: BoardModalProps) {
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [dueTime, setDueTime] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [coverImage, setCoverImage] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     if (mode === 'edit' && initialData) {
       setTitle(initialData.title ?? '');
+      setDescription(initialData.description ?? '');
+      setDueDate(initialData.dueDate ?? '');
+      setDueTime(initialData.dueTime ?? '');
+      setContactEmail(initialData.contactEmail ?? '');
+      setCoverImage(initialData.coverImage ?? '');
     } else {
       setTitle('');
+      setDescription('');
+      setDueDate(getTodayIsoLocal());
+      setDueTime(getDefaultTimeRounded());
+      setContactEmail('');
+      setCoverImage('/covers/office_meeting_room_1797874766968.jpg');
     }
     setError(null);
-  }, [open, mode, initialData?.title]);
+  }, [open,mode,initialData?.title,initialData?.description,initialData?.dueDate,initialData?.dueTime,initialData?.contactEmail,initialData?.coverImage]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,9 +77,19 @@ export function BoardModal({
       setError('Pano adı boş olamaz.');
       return;
     }
+    const emailTrimmed = contactEmail.trim();
+    if (emailTrimmed && !isValidEmailInput(emailTrimmed)) {
+      setError('Lütfen geçerli bir e-posta adresi girin.');
+      return;
+    }
     setError(null);
     await onSubmit({
       title: trimmed,
+      description: description.trim(),
+      dueDate: dueDate || null,
+      dueTime: dueTime || null,
+      contactEmail: emailTrimmed,
+      coverImage: coverImage || null,
     });
   };
 
@@ -107,12 +134,105 @@ export function BoardModal({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Örn. Q1 Ürün Yol Haritası"
               className="tm-input"
-maxLength={80}
+              maxLength={80}
               autoFocus
               required
             />
           </div>
 
+          <div>
+            <label htmlFor="board-desc" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+              Açıklama <span className="text-[var(--tm-text-muted)] font-normal">(İsteğe bağlı)</span>
+            </label>
+            <textarea
+              id="board-desc"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Bu panonun amacını kısaca yazın"
+              className="tm-input resize-none"
+              rows={2}
+              maxLength={300}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="board-date" className="text-sm font-medium text-[var(--tm-text)]">
+                  Hedef Tarih
+                </label>
+                {dueDate && (
+                  <button
+                    type="button"
+                    onClick={() => setDueDate('')}
+                    className="text-[11px] font-medium text-[var(--tm-text-muted)] hover:text-[var(--tm-accent)] cursor-pointer"
+                  >
+                    Temizle
+                  </button>
+                )}
+              </div>
+              <input
+                id="board-date"
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="tm-input tabular-nums"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="board-time" className="text-sm font-medium text-[var(--tm-text)]">
+                  Saat
+                </label>
+                {dueTime && (
+                  <button
+                    type="button"
+                    onClick={() => setDueTime('')}
+                    className="text-[11px] font-medium text-[var(--tm-text-muted)] hover:text-[var(--tm-accent)] cursor-pointer"
+                  >
+                    Temizle
+                  </button>
+                )}
+              </div>
+              <input
+                id="board-time"
+                type="time"
+                value={dueTime}
+                onChange={(e) => setDueTime(e.target.value)}
+                className="tm-input tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="board-email" className="text-sm font-medium text-[var(--tm-text)]">
+                E-posta <span className="text-[var(--tm-text-muted)] font-normal">(İsteğe bağlı)</span>
+              </label>
+              {defaultEmail && contactEmail !== defaultEmail && (
+                <button
+                  type="button"
+                  onClick={() => setContactEmail(defaultEmail)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--tm-accent)] hover:underline cursor-pointer"
+                >
+                  <Mail className="w-3 h-3" aria-hidden="true" />
+                  Kendi mailimi ekle
+                </button>
+              )}
+            </div>
+            <input
+              id="board-email"
+              type="email"
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+              placeholder={defaultEmail || 'proje@sirket.com'}
+              className="tm-input"
+              maxLength={254}
+            />
+          </div>
+
+          <PhotoPicker value={coverImage} onChange={setCoverImage} label="Pano Fotoğrafı" disabled={submitting} />
 
           {error && <p className="text-xs font-medium text-[var(--tm-high-text)]">{error}</p>}
 

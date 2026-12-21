@@ -75,7 +75,8 @@ async function signIn(path: string, data: unknown) {
   return me();
 }
 
-type Row = {
+type Info={description:string,due_date:string|null,due_time:string|null,cover_image:string|null,contact_email:string}
+type Row = Info & {location:string;assignee:string;
   id: number;
   title: string;
   description: string;
@@ -85,8 +86,8 @@ type Row = {
   list_id: number;
   parent_task_id: number | null;
 };
-type Column = { id: number; name: string; position: number; tasks: Row[] };
-type Board = { id: number; name: string; lists: Column[] };
+type Column = Info & { id: number; name: string; position: number; tasks: Row[] };
+type Board = Info & { id: number; name: string; lists: Column[] };
 type Edit = Partial<
   Pick<
     Task,
@@ -96,24 +97,21 @@ type Edit = Partial<
     | "completed"
     | "dueDate"
     | "listId"
-    | "subtasks"
+    | "subtasks" | "contactEmail" | "coverImage" | "assignee" | "dueTime" | "location"
   >
 >;
-const empty = {
-  description: "",
-  contactEmail: "",
-  coverImage: null,
-  dueDate: null,
-  dueTime: null,
-  createdAt: "",
-  updatedAt: "",
-};
-
+function info(row:Info){
+ return {description:row.description,contactEmail:row.contact_email,coverImage:row.cover_image,dueDate:row.due_date,dueTime:row.due_time,createdAt:"",updatedAt:""}
+}
+type Group=Pick<BoardDetail,"title"|"description"|"contactEmail"|"coverImage"|"dueDate"|"dueTime">
+function group(data:Group){
+ return {name:data.title,description:data.description,contact_email:data.contactEmail,cover_image:data.coverImage,due_date:data.dueDate,due_time:data.dueTime}
+}
 function column(boardId: string, list: Column): BoardList {
   const tasks = list.tasks
     .filter((t) => !t.parent_task_id)
     .map((t, position) => ({
-      ...empty,
+      ...info(t),
       id: String(t.id),
       listId: String(t.list_id),
       boardId,
@@ -123,8 +121,8 @@ function column(boardId: string, list: Column): BoardList {
       priority: t.priority,
       dueDate: t.due_date,
       completed: t.status === "done",
-      location: "",
-      assignee: "",
+      location:t.location,
+      assignee:t.assignee,
       subtasks: list.tasks
         .filter((s) => s.parent_task_id === t.id)
         .map((s) => ({
@@ -134,7 +132,7 @@ function column(boardId: string, list: Column): BoardList {
         })),
     }));
   return {
-    ...empty,
+    ...info(list),
     id: String(list.id),
     title: list.name,
     position: list.position,
@@ -144,7 +142,7 @@ function column(boardId: string, list: Column): BoardList {
 }
 function detail(b: Board): BoardDetail {
   return {
-    ...empty,
+    ...info(b),
     id: String(b.id),
     title: b.name,
     lists: b.lists.map((l) => column(String(b.id), l)),
@@ -167,7 +165,7 @@ function fields(data: Edit) {
     title: data.title,
     description: data.description,
     priority: data.priority,
-    due_date: data.dueDate,
+    due_date:data.dueDate,due_time:data.dueTime,location:data.location,assignee:data.assignee,contact_email:data.contactEmail,cover_image:data.coverImage,
     status:
       data.completed === undefined
         ? undefined
@@ -234,27 +232,26 @@ export const api = {
     };
   },
   getBoard,
-  createBoard: async ({ title }: { title: string }) => ({
+  createOfficeTemplate:async()=>({boards:[summary(detail(await request<Board>('/boards/templates/office','POST')))]}),
+  createBoard: async (data:Group) => ({
     board: summary(
-      detail(await request<Board>("/boards", "POST", { name: title })),
+      detail(await request<Board>("/boards", "POST", group(data))),
     ),
   }),
-  updateBoard: async (id: string, { title }: { title: string }) => ({
+  updateBoard: async (id: string, data:Group) => ({
     board: summary(
-      detail(await request<Board>("/boards/" + id, "PATCH", { name: title })),
+      detail(await request<Board>("/boards/" + id, "PATCH", group(data))),
     ),
   }),
   deleteBoard: (id: string) => request("/boards/" + id, "DELETE"),
-  createList: async (id: string, { title }: { title: string }) => ({
+  createList: async (id: string, data:Group) => ({
     list: column(
       id,
-      await request<Column>("/boards/" + id + "/lists", "POST", {
-        name: title,
-      }),
+      await request<Column>("/boards/" + id + "/lists", "POST", group(data)),
     ),
   }),
-  updateList: (id: string, { title }: { title: string }) =>
-    request("/lists/" + id, "PATCH", { name: title }),
+  updateList: (id: string, data:Group) =>
+    request("/lists/" + id, "PATCH", group(data)),
   deleteList: (id: string) => request("/lists/" + id, "DELETE"),
   createTask: (id: string, data: Edit) =>
     request("/lists/" + id + "/tasks", "POST", fields(data)),
