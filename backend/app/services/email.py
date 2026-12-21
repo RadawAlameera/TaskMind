@@ -27,6 +27,7 @@ class EmailService:
         )
         try:
             if not settings.smtp_host:
+                print(msg.get_content(), flush=True)
                 folder = ROOT / ".mailbox"
                 folder.mkdir(exist_ok=True, mode=0o700)
                 path = folder / (secrets.token_hex(12) + ".eml")
