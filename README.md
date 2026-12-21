@@ -1,6 +1,25 @@
-# TaskMind
+# TaskMind - Yapay Zeka Destekli Görev Yöneticisi
 
-TaskMind, ders ve proje işlerini panolar, listeler ve görevler halinde düzenleyen bir web uygulamasıdır. Kullanıcı hesabına giriş yaptıktan sonra panolarını seçebilir, görevleri taşıyabilir, öncelik ve tarih belirleyebilir. Gemini, serbest metinden görev çıkarır ve büyük görevleri adımlara ayırır.
+## Proje Hakkında
+
+TaskMind, işleri panolar, listeler ve görevler üzerinden düzenleyen bir web uygulamasıdır. İskenderun Teknik Üniversitesi **Yapay Zeka Destekli Yazılım Geliştirme** dersi için dönem projesi olarak geliştirildi.
+
+## Projenin Amacı
+
+Görev eklerken başlık, tarih ve önceliği tek tek doldurma ihtiyacını azaltmak. Örneğin “Cuma’ya kadar sunumu hazırla, acil” cümlesinden Gemini bir başlık, bitiş tarihi ve öncelik çıkarır. Kullanıcı isterse büyük bir görevi alt görevlere bölebilir. Gemini yapılandırılmadığında görevler form üzerinden eklenebilir.
+
+## Kullanılan Teknolojiler
+
+| Katman | Teknoloji |
+|---|---|
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2.x, Pydantic v2 |
+| Veritabanı | SQLite |
+| Kimlik doğrulama | JWT, bcrypt |
+| Yapay zeka | Google Gemini API (`google-genai`) |
+| Frontend | React, TypeScript, Vite |
+| Test | pytest, pytest-cov, httpx |
+| Kalite ve CI | GitHub Actions, SonarCloud iş akışı, Ruff, pip-audit |
+| Dağıtım | Docker, docker-compose |
 
 ## Kullanılan diller ve kod dağılımı
 
@@ -14,7 +33,19 @@ TaskMind, ders ve proje işlerini panolar, listeler ve görevler halinde düzenl
 | HTML | Web uygulamasının giriş sayfası | 782 | **%0,3** |
 | Dockerfile | Frontend ve backend imajlarının oluşturulması | 486 | **%0,2** |
 
+## Özellikler
+
+- **Pano ve Ayrıntılar** görünümlerinde listeler oluşturma, görev ekleme, düzenleme, taşıma, tamamlama ve silme
+- Görevleri başlığa, sorumlu kişiye veya konuma göre arama ve tamamlanma durumuna göre filtreleme
+- Öncelik, tarih ve saat belirleme, yaklaşan işleri ve geciken görevleri görme
+- Gemini yapılandırıldığında doğal dilden görev ekleme ve bir görev için 3–6 alt görev oluşturma
+- Kayıt, e-posta doğrulama, giriş, şifre sıfırlama ve JWT ile korunan kullanıcıya özel panolar
+
+**Hızlı deneme** için doğrulanmış hesapla giriş yapıp **Ofis şablonunu kullan** seçeneğine tıkla. Bu işlem dört liste ve 11 örnek görevle ayrı bir pano oluşturur. Mevcut panolar korunur.
+
 ## Mimari
+
+İstekler **router → service → repository** sırasıyla işlenir. FastAPI bağımlılıkları `Depends` ile sağlar.
 
 ```mermaid
 flowchart LR
@@ -31,22 +62,16 @@ flowchart LR
   E --> M[SMTP veya yerel posta kutusu]
 ```
 
-- `backend/app/api` HTTP yollarını, istek ve yanıt tiplerini tanımlar. FastAPI `Depends` her istek için oturumu ve servisleri sağlar.
-- `services/workspace.py` görevden listeye, listeden panoya giderek sahipliği denetler. Aynı kontrol okuma, değiştirme ve silme için kullanılır. Görev başka listeye taşındığında alt görevleri de taşınır.
-- `repositories/store.py` ORM sorgularını ve kaydetme işlemlerini toplar. SQLite tek dosyalı olduğu için sınıf demosunda ayrı bir veritabanı sunucusu gerektirmez. Tablolar başlangıçta oluşturulur. Eski kullanıcı tablosunu başlangıçta `repositories/migrate.py` günceller.
-- `models` kalıcı alanları, `schemas` Pydantic v2 ile kabul edilen verileri tanımlar. User → Board → TaskList → Task zincirinde bir görev en fazla bir düzey alt görev taşır. Alt görev aynı tabloda `parent_task_id` ile ana göreve bağlanır.
-- ZIP’teki React ve TypeScript arayüzü Vite ile derlenir. Tailwind ve CSS tasarımı korunur. `frontend/src/api/client.ts` ekranların kullandığı title, completed ve dueDate alanlarını API’nin name, status ve due_date alanlarına uyarlar.
-- [API sözleşmesi](docs/PROJE.md) ofis alanlarını da tanımlar. Panolar, listeler ve görevler FastAPI üzerinden SQLite’a kaydedilir. AI Asistan seçilen listeye doğal dilden görev ekler.
+| Katman | Sorumluluk |
+|---|---|
+| `api/` (router) | HTTP isteğini alır, şemayla doğrular, cevabı döndürür. İş mantığı içermez. |
+| `services/` | İş kuralları, yetki kontrolü, yapay zeka çağrılarının yönetimi |
+| `repositories/` | Veritabanı erişimi, SQLAlchemy sorguları |
+| `models/` ve `schemas/` | Tablo modelleri ve Pydantic girdi/çıktı şemaları |
+| `ai/` | Gemini istemcisi ve prompt şablonları |
+| `core/` | Ayarlar, güvenlik (JWT, hash), bağımlılıklar |
 
-## Pano görünümleri
-
-**Pano** sekmesinde başlığa tıklayarak görevi düzenle. Kartın sağındaki onay düğmesi tamamlanma durumunu değiştirir. **Ayrıntılar** sekmesi kapakları, notları ve alt görevleri gösterir. Görevlerin tarih ve saatleri kartlarda görünür. Yaklaşan üç açık görev kenar çubuğunda listelenir.
-
-## Ofis panosunu deneme
-
-Giriş yaptıktan sonra **Ofis şablonunu kullan** seçeneğine tıkla. Her tıklama dört liste ve 11 örnek görev içeren ayrı bir pano oluşturur. Mevcut panolar korunur. Tarihler oluşturma gününe göre ayarlanır. Görev Ekle penceresinde oda, sorumlu kişi, iletişim adresi ve saat girebilir, kendi fotoğrafını yükleyebilirsin. İletişim alanı otomatik e-posta göndermez.
-
-Arayüz yazı tiplerini sistemden alır. Fotoğraflar tarayıcıda sıkıştırılarak ilgili kayıtta saklanır. Google ile giriş yalnızca kimlik doğrulaması için kullanılır. Uygulama posta kutusuna erişim istemez.
+**Neden bu mimari?** Bir görev güncellendiğinde API, isteğin biçimini doğrular. Servis, kullanıcının görevin bağlı olduğu panoya erişimini kontrol eder. Repository, değişikliği SQLite’a kaydeder. Bu ayrım sayesinde sahiplik kontrollerini ve Gemini yanıtlarını ayrı ayrı test edebiliriz.
 
 ## Kurulum
 
@@ -166,20 +191,15 @@ npm run build
 
 pytest ve HTTPX TestClient, her test için bellekte SQLite kullanır. Birim testleri geçersiz başlık, tarih ve önceliği denetler. Entegrasyon testleri kayıt, JWT, sahiplik, CRUD, Gemini yanıtı ve kota davranışını sınar. Frontend kontrolü Node testlerini ve TypeScript denetimini çalıştırır. Kapsam yüzdesi yalnızca Python uygulamasına aittir.
 
-## Yapay zekâ kullanımı
+## Yapay Zeka Kullanımı
 
-### Geliştirme aracı
+### 1. Geliştirme aracı olarak
 
-Bu çalışmada OpenAI Codex gereksinimleri aşamalara ayırdı, kodu ve testleri yazdı, terminalde testleri çalıştırdı ve tarayıcıda kayıt ile görev akışını denedi. Claude Code kullanılmadı. Sunuma hazırlanırken bir isteği tarayıcıdan başlayarak router, servis ve repository boyunca izlemek faydalıdır.
+Proje fikrini ve ders gereksinimlerini planlarken Claude’dan yararlanıldı. OpenAI Codex ile backend, frontend, testler ve CI yapılandırması geliştirildi. Üretilen kod yerel testler, tarayıcı denemeleri ve GitHub Actions ile kontrol edildi.
 
-### Ürün içi Gemini
+### 2. Ürünün içinde
 
-Proje kökündeki `.env` dosyasında GEMINI_API_KEY ve hesabında erişebildiğin GEMINI_MODEL değerlerini ayarla, ardından API sürecini yeniden başlat. pydantic-settings başlangıçta bu değerleri okur. Anahtar olmadan manuel görev işlemleri çalışır.
-
-1. Bir pano ve liste oluştur. Üst kutuya “Cuma’ya kadar sunumu hazırla, acil” yaz, hedef listeyi seç ve **Gemini ile ekle** düğmesine bas. `POST /api/ai/parse-task` Europe/Istanbul tarihini kullanarak başlık, tarih ve öncelik ister. Tarih belirtilmezse boş kalabilir.
-2. **Gemini ile alt görev öner** düğmesi `POST /api/ai/tasks/{id}/subtasks` üzerinden başlık ve açıklamanın ilk 500 karakterini Google’a gönderir. Üç ila altı adım tek işlemde kaydedilir. Mevcut alt görevler varken yeniden bölme engellenir.
-
-Gemini’ye göndereceğin metinde hassas bilgi kullanma. Model tarih veya önceliği yanlış yorumlarsa düzenleme simgesinden düzenle. Testler gerçek Gemini çağrısı yapmaz.
+Google Gemini, görev metnini yapılandırılmış alanlara dönüştürür ve alt görevler üretir. `backend/app/ai/gemini.py` göreli tarihleri yorumlayabilmesi için modele İstanbul tarihini iletir. Kullanıcı metni en fazla 500 karakter olabilir. Sistem talimatı ve kullanıcı verisi ayrı gönderilir. Pydantic, model yanıtını veritabanına yazılmadan önce doğrular. Uygulama model çıktısını kod olarak çalıştırmaz.
 
 ## Güvenlik ve sınırlamalar
 
@@ -195,12 +215,30 @@ CI iş akışı Ruff, pytest-cov, pip-audit, frontend kontrolü ve derleme ile D
 
 **Rapor durumu** — Bu teslimde doğrulanmış SonarCloud raporu bulunmuyor. Analiz tamamlandığında proje bağlantısı, kalite kapısı sonucu, dereceler ve ekran görüntüsü bu bölüme eklenecek.
 
-## Karşılaşılan zorluklar
+## Karşılaşılan Zorluklar ve Çözümler
 
-- ZIP arayüzü çerez tabanlı oturum ve farklı JSON alanları bekliyordu. API istemcisi girişten sonra JWT ile profili alıyor ve kayıtları ekran tiplerine dönüştürüyor.
-- Geliştirme postası düz metin ve HTML içerdiği için konsol önizlemesi yalnızca düz metin bölümünü okur.
+| Zorluk | Çözüm |
+|---|---|
+| React arayüzü ve FastAPI farklı alan adları bekliyordu. | `frontend/src/api/client.ts` içinde `completed` ve `status` gibi alanların dönüşümü tek yerde toplandı. |
+| SMTP ayarlanmadan kayıt olan kullanıcı doğrulama iletisini gelen kutusunda bulamadı. | Geliştirme ortamında bağlantı içeren ileti yerel `.mailbox` dizinine yazıldı. Tek kullanımlık bağlantı gerçek API ile sınandı. |
+| Uzun listelerde alt kartlara erişmek zorlaştı ve başlık simgeleri çakıştı. | Başlık, sayaç ve işlem düğmeleri ayrı sütunlara yerleştirildi. İç içe dikey kaydırma kaldırıldı ve 18 kartlı bir liste denendi. |
+| Önceki SQLite şemasındaki kullanıcıların hesaplarını korumak gerekiyordu. | Taşıma sırasında kimlikler ve ilişkiler korundu. Doğrulama alanı bulunmayan eski hesaplar doğrulanmış olarak aktarıldı. |
 
-- Windows geçici klasör izinleri dosya tabanlı testi engelledi. Test bağlantısı StaticPool ile iş parçacıkları arasında paylaşılınca bellekteki SQLite tabloları TestClient içinden de erişilebilir oldu.
-- Aynı adlı iki test modülü pytest toplamasında çakıştı. Şema testlerinin adı `test_validation.py` olarak değiştirildi.
-- Bir görevin başka panoya taşınması sahiplik sınırını aşabilirdi. Servis kaynak ve hedef listelerin aynı panoya ait olduğunu doğrular.
-- GitHub CLI oturumu ve uzak depo bulunmadığından aşamalar yerel dallarda birleştirildi. Uzak CI ve SonarCloud sonuçları henüz doğrulanmadı.
+## Geliştirme Süreci
+
+Özellikler ayrı dallarda geliştirildi. İlk birleştirmeler yerel Git geçmişinde yapıldı. [GitHub PR kayıtları](https://github.com/aimniv/TaskMind/pulls?q=is%3Apr) ve [commit geçmişi](https://github.com/aimniv/TaskMind/commits/main/) ayrı ayrı incelenebilir.
+
+## Proje Durumu
+
+Pano, liste, görev ve yerel e-posta akışları çalıştırıldı. Canlı Google girişi, SMTP teslimi ve Gemini üretimi için servis bilgileri gerekiyor. SonarCloud sonucu henüz doğrulanmadı.
+
+## Geliştirilebilecek Alanlar
+
+1. Görevlerin sürükle-bırak ile taşınması
+2. Pano paylaşımı ve ekip çalışması
+3. Hatırlatma bildirimleri
+4. Veritabanının PostgreSQL'e taşınması
+
+## Geliştirici
+
+Aymen Ibrahim Hammood Hammood, İskenderun Teknik Üniversitesi, Bilgisayar Mühendisliği
