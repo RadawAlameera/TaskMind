@@ -1,6 +1,7 @@
 # ADR 0005 · Kapsam - ders dışı entegrasyonların çıkarılması
 
-**Karar** · Kabul edildi  
+**Karar** · Kabul edildi
+
 **Tarih** · 22 Aralık 2026
 
 ## Bağlam

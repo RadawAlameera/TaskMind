@@ -1,6 +1,7 @@
 # ADR 0003 · JWT ve bcrypt ile kimlik doğrulama
 
-**Karar** · Kabul edildi  
+**Karar** · Kabul edildi
+
 **Tarih** · 20 Aralık 2026
 
 ## Bağlam

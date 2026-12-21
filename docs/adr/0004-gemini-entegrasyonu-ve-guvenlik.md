@@ -1,6 +1,7 @@
 # ADR 0004 · Gemini entegrasyonu ve prompt injection savunması
 
-**Karar** · Kabul edildi  
+**Karar** · Kabul edildi
+
 **Tarih** · 20 Aralık 2026
 
 ## Bağlam

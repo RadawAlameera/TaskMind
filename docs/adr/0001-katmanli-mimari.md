@@ -1,6 +1,7 @@
 # ADR 0001 · Katmanlı mimari (router, service, repository)
 
-**Karar** · Kabul edildi  
+**Karar** · Kabul edildi
+
 **Tarih** · 20 Aralık 2026
 
 ## Bağlam

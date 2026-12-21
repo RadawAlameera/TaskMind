@@ -1,6 +1,7 @@
 # ADR 0002 · Veritabanı olarak SQLite ve SQLAlchemy
 
-**Karar** · Kabul edildi  
+**Karar** · Kabul edildi
+
 **Tarih** · 20 Aralık 2026
 
 ## Bağlam
