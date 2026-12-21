@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import AliasChoices, BaseModel, EmailStr, Field, field_validator
 
 
 class Profile(BaseModel):
@@ -31,7 +31,11 @@ class Credentials(Address, Password):
 
 
 class Reset(Link, Password):
-    pass
+    password: str = Field(
+        min_length=8,
+        max_length=72,
+        validation_alias=AliasChoices("new_password", "password"),
+    )
 
 
 class GoogleCredentials(BaseModel):

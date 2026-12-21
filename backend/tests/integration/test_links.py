@@ -34,7 +34,7 @@ def test_verification(guest):
     assert (
         guest.post(
             prefix + "reset-password",
-            json={"token": token, "password": data["password"]},
+            json={"token": token, "new_password": data["password"]},
         ).status_code
         == 400
     )
@@ -52,16 +52,25 @@ def test_verification(guest):
 def test_reset(guest):
     old = sign_in(guest, address["email"])
     guest.post(prefix + "forgot-password", json=address)
-    data = {"password": secrets.token_hex(12), "token": guest.mail.call_args.args[-1]}
+    data = {
+        "new_password": secrets.token_hex(12),
+        "token": guest.mail.call_args.args[-1],
+    }
     url = prefix + "reset-password"
     with patch("app.services.links.time", return_value=10**10):
         assert guest.post(url, json=data).status_code == 400
     assert guest.post(url, json=data).is_success
     assert guest.post(url, json=data).status_code == 400
+    with Session(engine) as db:
+        row = db.scalar(select(AuthToken).filter_by(purpose="reset_password"))
+        assert (
+            row.used_at
+            and 3598 < (row.expires_at - row.created_at).total_seconds() <= 3600
+        )
     assert guest.get("/boards").status_code == 401
     assert guest.post(prefix + "login", json=old).status_code == 401
     assert guest.post(
-        prefix + "login", json=dict(address, password=data["password"])
+        prefix + "login", json=dict(address, password=data["new_password"])
     ).is_success
 
 
