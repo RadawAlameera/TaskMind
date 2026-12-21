@@ -179,9 +179,22 @@ Google kimlik doğrulama testlerinde sağlayıcının yanıtı taklit edildi. Bu
 - [Google kimlik doğrulaması](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) sunucuda google-auth ile yapılır. İmza, süre, issuer, audience ve email_verified denetlenir. E-posta eşleşirse hesaplar bağlanır. Farklı google_sub kabul edilmez. Önceden doğrulanmış yerel şifre korunur. Başkası tarafından oluşturulmuş olabileceği için doğrulanmamış kaydın şifresi kaldırılır ve token_version artırılarak o hesaba ait tüm eski oturumlar kapatılır.
 - Sadece Google ile açılan hesapta şifre yoktur. Şifreli giriş genel hata döndürür. Şifre sıfırlama ile yerel şifre oluşturulabilir. Gmail ve Workspace dışındaki adreslerin sahipliği zamanla değişebilir. Hassas canlı sistemlerde otomatik eşleştirme öncesinde mevcut hesap sahibinden ayrıca onay al.
 
-## Test ve kalite
+## Testler
 
-Son yerel çalıştırmada 36 backend testi geçti, bir uyarı alındı ve uygulama kapsamı %99 ölçüldü. Beş frontend testi, TypeScript kontrolü ve üretim derlemesi geçti.
+| Kontrol | Yerel sonuç |
+|---|---|
+| Backend · pytest | **36 test geçti**, 1 uyarı |
+| Python uygulama kapsamı · pytest-cov | **%99** · 724 ifadenin 7’si çalışmadı |
+| Frontend · Node.js | **5 test geçti** |
+| Ruff, TypeScript ve Vite | Başarılı |
+
+```text
+Name     Stmts   Miss  Cover
+TOTAL      724      7    99%
+36 passed, 1 warning in 19.51s
+```
+
+Uyarı Starlette test istemcisinin HTTPX desteğiyle ilgilidir. Yerel doğrulama iletisiyle kayıt, giriş, şifre sıfırlama ve görev kaydı ayrıca test edildi.
 
 [Doğrulama notları](docs/dogrulama.md) · [Sunum planı](docs/sunum.md)
 
@@ -218,11 +231,11 @@ Google Gemini, görev metnini yapılandırılmış alanlara dönüştürür ve a
 - İki AI işlemi kullanıcı başına 60 saniyede 10 istek sınırını paylaşır. Sayaç sunucu belleğindedir, yeniden başlatınca sıfırlanır. Çoklu süreç için paylaşılan sayaç gerekir.
 - `.env`, SQLite ve bağımlılık klasörlerini paylaşma. Kaynak teslimi için `git archive --format=zip HEAD -o ../TaskMind.zip` kullan.
 
-## SonarCloud ve GitHub Actions
+## Kod Kalitesi
 
-CI iş akışı Ruff, pytest-cov, pip-audit, frontend kontrolü ve derleme ile Docker imajlarının derlenmesini içerir. SonarCloud’a depoyu bağla. GitHub Settings → Secrets and variables → Actions altında SONAR_TOKEN değerini secret, SONAR_PROJECT_KEY ve SONAR_ORGANIZATION değerlerini repository variable olarak ekle. İki değişken tanımlanmadan analiz işi atlanır. CI tabanlı analiz için SonarCloud otomatik analizini kapat.
+[TaskMind CI](https://github.com/aimniv/TaskMind/actions/workflows/ci.yml) iş akışı Ruff, pytest-cov, pip-audit, frontend kontrolü ve derleme ile Docker imajlarının derlenmesini içerir. SonarCloud’a depoyu bağla. GitHub Settings → Secrets and variables → Actions altında SONAR_TOKEN değerini secret, SONAR_PROJECT_KEY ve SONAR_ORGANIZATION değerlerini repository variable olarak ekle. İki değişken tanımlanmadan analiz işi atlanır. CI tabanlı analiz için SonarCloud otomatik analizini kapat.
 
-**Rapor durumu** — Bu teslimde doğrulanmış SonarCloud raporu bulunmuyor. Analiz tamamlandığında proje bağlantısı, kalite kapısı sonucu, dereceler ve ekran görüntüsü bu bölüme eklenecek.
+[GitHub Actions çalışmasında](https://github.com/aimniv/TaskMind/actions/runs/50906817220) backend, frontend ve Docker kontrolleri geçti. [SonarCloud analizi](https://github.com/aimniv/TaskMind/actions/runs/50906817514) yapılandırma eksikliği nedeniyle atlandı. Doğrulanmış bir kalite kapısı sonucu veya harf notu bulunmuyor.
 
 ## Karşılaşılan Zorluklar ve Çözümler
 
