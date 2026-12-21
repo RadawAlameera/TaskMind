@@ -8,10 +8,12 @@ from fastapi.responses import JSONResponse
 from app.api import ai, auth, boards, tasks
 from app.core.config import settings
 from app.core.database import Base, engine
+from app.repositories.migrate import upgrade
 
 
 @asynccontextmanager
 async def lifespan(app):
+    upgrade(engine)
     Base.metadata.create_all(engine)
     yield
 
@@ -34,6 +36,7 @@ app.include_router(boards.router)
 app.include_router(tasks.router)
 
 app.include_router(auth.router)
+app.include_router(auth.router, prefix="/api")
 
 
 @app.exception_handler(RequestValidationError)
