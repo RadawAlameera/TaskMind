@@ -9,7 +9,6 @@ import {
   Menu,
   Pencil,
   Plus,
-  Search,
   Sparkles,
   Trash2,
   X,
@@ -28,7 +27,10 @@ import type {
 import { filterTasks, getDueDateInfo, getUserInitials } from '../utils/taskUtils';
 import { AiAgentDrawer } from './AiAgentDrawer';
 import { AiTaskBar } from './AiTaskBar';
-import { BrandMark } from './AuthLayout';
+import { FocusBoard, type View } from './FocusBoard';
+import { MiniMonth, iso } from './Schedule';
+import { PanelLeft, House, ChevronRight, CalendarDays, Layers } from 'lucide-react';
+import './desk.css';
 import { BoardModal, type BoardFormPayload } from './BoardModal';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GmailInboxPanel } from './GmailInboxPanel';
@@ -93,6 +95,8 @@ export function WorkspaceView({
     mode: 'create' | 'edit';
     listId: string;
     task: Task | null;
+    day?: string;
+    time?: string;
   }>({ open: false, mode: 'create', listId: '', task: null });
   const [taskSaving, setTaskSaving] = useState(false);
 
@@ -291,9 +295,10 @@ export function WorkspaceView({
 
   const handleToggleSubtask = async (task: Task, subtaskId: string) => {
     if (!boardDetail) return;
-    const child = task.subtasks.find(s=>s.id===subtaskId); if (!child) return;
+    const child = task.subtasks.find((s) => s.id === subtaskId);
+    if (!child) return;
     try {
-      await api.updateTask(subtaskId,{completed:!child.completed});
+      await api.updateTask(subtaskId, { completed: !child.completed });
       await fetchBoardDetail(boardDetail.id, true);
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Alt görev güncellenemedi.');
@@ -417,8 +422,27 @@ export function WorkspaceView({
     ? getDueDateInfo(boardDetail.dueDate, false, undefined, boardDetail.dueTime)
     : null;
 
+  const [view, setView] = useState<View>('compact');
+  const [date, setDate] = useState(new Date());
+  const [collapsed, collapse] = useState(false);
+  const createList = () => setListModal({ open: true, mode: 'create', list: null });
+  const editTask = (task: Task) => setTaskModal({ open: true, mode: 'edit', listId: task.listId, task });
+  const go = (v: View) => {
+    setActiveView('board');
+    setView(v);
+    setSidebarOpen(false);
+  };
+  const upcoming = (boardDetail?.lists.flatMap((l) => l.tasks) ?? [])
+    .filter((t) => !t.completed && t.dueDate && t.dueDate >= iso(new Date()))
+    .sort((a, b) => (a.dueDate! + (a.dueTime || '')).localeCompare(b.dueDate! + (b.dueTime || '')))
+    .slice(0, 3);
+
   return (
-    <div className="min-h-screen lg:h-screen flex lg:overflow-hidden bg-[var(--tm-bg)]">
+    <div
+      className={
+        'desk flex min-h-screen lg:h-screen lg:overflow-hidden ' + (collapsed ? 'collapsed' : '')
+      }
+    >
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
@@ -435,138 +459,206 @@ export function WorkspaceView({
         }`}
         aria-label="Panolar menüsü"
       >
-        <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--tm-sidebar-border)] shrink-0">
-          <BrandMark />
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[var(--tm-text-muted)] hover:bg-[var(--tm-surface-hover)] hover:text-[var(--tm-text)] transition-colors lg:hidden cursor-pointer"
-            aria-label="Menüyü kapat"
-          >
-            <X className="w-4 h-4" aria-hidden="true" />
+        <div className="desk-brand">
+          <span>
+            <Layers size={18} />
+          </span>
+          TaskMind
+          <button aria-label="Menüyü kapat" className="lg:hidden" onClick={() => setSidebarOpen(false)}>
+            <X />
           </button>
         </div>
-
-        {/* Workspace Quick Actions */}
-        <div className="px-2.5 pt-3 pb-2 space-y-0.5 shrink-0 border-b border-[var(--tm-sidebar-border)]">
-          <button
-            type="button"
-            onClick={() => {
-              setAgentOpen(true);
-              setSidebarOpen(false);
-            }}
-            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[7px] text-[13.5px] font-medium text-[var(--tm-accent-active)] hover:bg-[var(--tm-accent-soft)] transition-colors cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4 text-[var(--tm-accent)] shrink-0" aria-hidden="true" />
-            <span>AI Asistan</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveView('gmail');
-              setSidebarOpen(false);
-            }}
-            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[7px] text-[13.5px] font-medium transition-colors cursor-pointer ${
-              activeView === 'gmail'
-                ? 'bg-[var(--tm-surface-hover)] text-[var(--tm-text)] font-semibold'
-                : 'text-[var(--tm-text-secondary)] hover:bg-[var(--tm-surface-hover)] hover:text-[var(--tm-text)]'
-            }`}
-            aria-current={activeView === 'gmail' ? 'page' : undefined}
-          >
-            <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Gmail · Önemli Mailler</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setBoardModal({ open: true, mode: 'create' })}
-            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[7px] text-[13.5px] font-medium text-[var(--tm-text-secondary)] hover:bg-[var(--tm-surface-hover)] hover:text-[var(--tm-text)] transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Yeni Pano</span>
-          </button>
-        </div>
-
-        {boards.length>0&&<button className="mx-3 mt-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-stone-600 hover:bg-stone-200" disabled={seedingOffice} onClick={()=>{setSidebarOpen(false);void handleSeedOffice()}}><Columns3 size={15}/>{seedingOffice?"Hazırlanıyor…":"Ofis şablonunu kullan"}</button>}
-        {/* Boards List */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-3 tm-kanban-scroll" aria-label="Pano listesi">
-          <p className="px-2.5 pb-1.5 text-[11px] font-semibold text-[var(--tm-text-muted)] tracking-wide">
-            Panolarım
-          </p>
-
-          {boardsLoading && (
-            <div className="space-y-1.5 px-1.5">
-              <div className="tm-skeleton h-8 w-full" />
-              <div className="tm-skeleton h-8 w-full" />
-              <div className="tm-skeleton h-8 w-4/5" />
-            </div>
+        <div className="sideflow">
+          <div className="shortcuts">
+            <button
+              aria-pressed={activeView === 'board' && view !== 'calendar'}
+              onClick={() => go('compact')}
+            >
+              <House />
+              Ana sayfa
+            </button>
+            <button
+              title="Takvim"
+              aria-label="Takvimi aç"
+              aria-pressed={activeView === 'board' && view === 'calendar'}
+              onClick={() => go('calendar')}
+            >
+              <CalendarDays />
+            </button>
+            <button
+              title="Gmail"
+              aria-label="Gmail"
+              aria-pressed={activeView === 'gmail'}
+              onClick={() => {
+                setActiveView('gmail');
+                setSidebarOpen(false);
+              }}
+            >
+              <Mail />
+            </button>
+            <button
+              title="Yeni pano"
+              aria-label="Yeni pano oluştur"
+              onClick={() => {
+                setBoardModal({ open: true, mode: 'create' });
+                setSidebarOpen(false);
+              }}
+            >
+              <Plus />
+            </button>
+          </div>
+          {view === 'calendar' && activeView === 'board' ? (
+            <MiniMonth
+              date={date}
+              setDate={(d) => {
+                setDate(d);
+                setSidebarOpen(false);
+              }}
+            />
+          ) : (
+            upcoming.length > 0 && (
+              <div className="upcoming">
+                <small>Yaklaşan görevler</small>
+                {upcoming.map((t, i) => (
+                  <button
+                    className={'tone' + [2, 0, 1][i]}
+                    key={t.id}
+                    onClick={() => {
+                      editTask(t);
+                      setSidebarOpen(false);
+                    }}
+                  >
+                    <i />
+                    <span className="truncate">{t.title}</span>
+                    <time>
+                      {t.dueDate === iso(new Date())
+                        ? t.dueTime || 'Bugün'
+                        : new Date(t.dueDate! + 'T12:00').toLocaleDateString('tr-TR', {
+                            day: 'numeric',
+                            month: 'short',
+                          })}
+                    </time>
+                  </button>
+                ))}
+              </div>
+            )
           )}
-
-          {!boardsLoading && boardsError && (
-            <div className="px-2.5 py-2 text-xs text-[var(--tm-high-text)]">
-              <p>{boardsError}</p>
-              <button
-                type="button"
-                onClick={() => void fetchBoards()}
-                className="mt-1.5 underline font-semibold cursor-pointer"
-              >
-                Tekrar dene
-              </button>
-            </div>
-          )}
-
-          {!boardsLoading && !boardsError && boards.length === 0 && (
-            <p className="px-2.5 py-2 text-xs text-[var(--tm-text-muted)] leading-relaxed">
-              Henüz pano yok. Başlamak için “Yeni Pano”yu seçin.
+          {/* Boards List */}
+          <nav className="flex-1 overflow-y-auto px-2.5 py-3 tm-kanban-scroll" aria-label="Pano listesi">
+            <p className="px-2.5 pb-1.5 text-[11px] font-semibold text-[var(--tm-text-muted)] tracking-wide">
+              Panolarım
             </p>
-          )}
 
-          {!boardsLoading && !boardsError && boards.length > 0 && (
-            <ul className="space-y-0.5">
-              {boards.map((board) => {
-                const isActive = activeView === 'board' && board.id === selectedBoardId;
-                return (
-                  <li key={board.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectBoard(board.id);
-                        setActiveView('board');
-                        setSidebarOpen(false);
-                      }}
-                      title={board.title}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[7px] text-[13.5px] transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[var(--tm-surface-hover)] text-[var(--tm-text)] font-semibold'
-                          : 'text-[var(--tm-text-secondary)] hover:bg-[var(--tm-surface-hover)] hover:text-[var(--tm-text)] font-medium'
-                      }`}
-                      aria-current={isActive ? 'page' : undefined}
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <LayoutGrid
-                          className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-[var(--tm-text)]' : 'text-[var(--tm-text-muted)]'
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{board.title}</span>
-                      </span>
-                      <span className="text-[11px] tabular-nums shrink-0 text-[var(--tm-text-muted)]">
-                        {board.taskCount}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </nav>
+            {boardsLoading && (
+              <div className="space-y-1.5 px-1.5">
+                <div className="tm-skeleton h-8 w-full" />
+                <div className="tm-skeleton h-8 w-full" />
+                <div className="tm-skeleton h-8 w-4/5" />
+              </div>
+            )}
 
-        <p className="px-4 pb-2.5 text-[11px] leading-relaxed tm-display italic text-[var(--tm-text-muted)]">
-          “Doğru sıra, en büyük hızdır.”
-        </p>
+            {!boardsLoading && boardsError && (
+              <div className="px-2.5 py-2 text-xs text-[var(--tm-high-text)]">
+                <p>{boardsError}</p>
+                <button
+                  type="button"
+                  onClick={() => void fetchBoards()}
+                  className="mt-1.5 underline font-semibold cursor-pointer"
+                >
+                  Tekrar dene
+                </button>
+              </div>
+            )}
 
+            {!boardsLoading && !boardsError && boards.length === 0 && (
+              <p className="px-2.5 py-2 text-xs text-[var(--tm-text-muted)] leading-relaxed">
+                Henüz pano yok. Başlamak için “Yeni Pano”yu seçin.
+              </p>
+            )}
+
+            {!boardsLoading && !boardsError && boards.length > 0 && (
+              <ul className="space-y-0.5">
+                {boards.map((board) => {
+                  const isActive = activeView === 'board' && board.id === selectedBoardId;
+                  return (
+                    <li key={board.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectBoard(board.id);
+                          setView('compact');
+                          setActiveView('board');
+                          setSidebarOpen(false);
+                        }}
+                        title={board.title}
+                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[7px] text-[13.5px] transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-[var(--tm-surface-hover)] text-[var(--tm-text)] font-semibold'
+                            : 'text-[var(--tm-text-secondary)] hover:bg-[var(--tm-surface-hover)] hover:text-[var(--tm-text)] font-medium'
+                        }`}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <LayoutGrid
+                            className={`w-4 h-4 shrink-0 ${
+                              isActive ? 'text-[var(--tm-text)]' : 'text-[var(--tm-text-muted)]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{board.title}</span>
+                        </span>
+                        <span className="text-[11px] tabular-nums shrink-0 text-[var(--tm-text-muted)]">
+                          {board.taskCount}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </nav>
+
+          <div className="side-links">
+            <button
+              onClick={() => {
+                setBoardModal({ open: true, mode: 'create' });
+                setSidebarOpen(false);
+              }}
+            >
+              <Plus />
+              Yeni pano
+            </button>
+            <button
+              disabled={seedingOffice}
+              onClick={() => {
+                go('compact');
+                void handleSeedOffice();
+              }}
+            >
+              <Columns3 />
+              Ofis şablonunu kullan
+            </button>
+            <small>Araçlar</small>
+            <button
+              onClick={() => {
+                setSidebarOpen(false);
+                setAgentOpen(true);
+              }}
+            >
+              <Sparkles color="#965ac9" />
+              AI Asistan
+            </button>
+            <button
+              onClick={() => {
+                setSidebarOpen(false);
+                setActiveView('gmail');
+              }}
+            >
+              <Mail color="#e06750" />
+              Gmail · Önemli Mailler
+            </button>
+          </div>
+        </div>
         {/* User Footer */}
         <div className="p-3 border-t border-[var(--tm-sidebar-border)] shrink-0">
           <div className="flex items-center gap-2.5 px-1">
@@ -599,73 +691,49 @@ export function WorkspaceView({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 lg:h-full lg:overflow-hidden">
-        {/* Crisp Notion Top Bar */}
-        <header className="sticky top-0 z-20 lg:static h-14 px-4 sm:px-6 bg-white/92 backdrop-blur-md border-b border-[var(--tm-border)] flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="tm-icon-btn lg:hidden shrink-0"
-              aria-label="Panolar menüsünü aç"
-            >
-              <Menu className="w-5 h-5" aria-hidden="true" />
-            </button>
-
-            <h1 className="tm-display text-lg sm:text-[20px] font-semibold tracking-tight text-[var(--tm-text)] truncate">
-              {activeView === 'gmail'
-                ? 'Gmail · Önemli Mailler'
-                : boardDetail
-                  ? boardDetail.title
-                  : 'Panolar'}
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveView(activeView === 'gmail' ? 'board' : 'gmail')}
-              className="tm-btn-secondary text-xs py-1.5 px-2.5 hidden sm:inline-flex"
-            >
-              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-              {activeView === 'gmail' ? 'Panoya Dön' : 'Gmail'}
-            </button>
-
-            {activeView === 'board' && boardDetail && (
+        <header className="desk-head">
+          <button
+            className="hidden lg:flex"
+            title="Kenar çubuğu"
+            aria-label="Kenar çubuğu"
+            onClick={() => collapse(!collapsed)}
+          >
+            <PanelLeft />
+          </button>
+          <button className="lg:hidden" aria-label="Menü" onClick={() => setSidebarOpen(true)}>
+            <Menu />
+          </button>
+          <span className="hidden sm:inline">Çalışma alanı</span>
+          <ChevronRight className="hidden sm:block" />
+          <b className="truncate">
+            {activeView === 'gmail' ? 'Gmail' : boardDetail?.title || 'Panolarım'}
+          </b>
+          {activeView === 'gmail' ? (
+            <button onClick={() => go('compact')}>Panoya dön</button>
+          ) : (
+            boardDetail && (
               <>
                 <button
-                  type="button"
-                  onClick={() => setBoardModal({ open: true, mode: 'edit' })}
-                  className="tm-icon-btn"
+                  title="Panoyu düzenle"
                   aria-label="Panoyu düzenle"
+                  onClick={() => setBoardModal({ open: true, mode: 'edit' })}
                 >
-                  <Pencil className="w-4 h-4" aria-hidden="true" />
+                  <Pencil />
                 </button>
                 <button
-                  type="button"
+                  title="Panoyu sil"
+                  aria-label="Panoyu sil"
                   onClick={() =>
                     setConfirmState({ kind: 'board', id: boardDetail.id, title: boardDetail.title })
                   }
-                  className="tm-icon-btn hover:text-[var(--tm-high-text)] hover:bg-[var(--tm-high-bg)]"
-                  aria-label="Panoyu sil"
                 >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setListModal({ open: true, mode: 'create', list: null })}
-                  className="tm-btn-primary text-xs sm:text-[13px] px-3 py-1.5"
-                >
-                  <Plus className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Liste Ekle</span>
-                  <span className="sm:hidden">Liste</span>
+                  <Trash2 />
                 </button>
               </>
-            )}
-          </div>
+            )
+          )}
         </header>
-
-        {/* Workspace Body */}
-        <main className="flex-1 flex flex-col lg:min-h-0 lg:overflow-hidden px-4 sm:px-6 py-4 gap-3.5">
+        <main className={'desk-main ' + (view === 'full' ? 'expanded' : '')}>
           {activeView === 'gmail' ? (
             <div className="flex-1 overflow-y-auto tm-kanban-scroll">
               <GmailInboxPanel
@@ -690,9 +758,8 @@ export function WorkspaceView({
                       İlk panonuzu oluşturun
                     </h2>
                     <p className="mt-2 text-sm text-[var(--tm-text-secondary)] leading-relaxed">
-                      Ofis
-                      örneğini tek tıkla yükleyebilir veya tarih, saat, fotoğraf ve e-posta
-                      içeren kendi panonuzu açabilirsiniz.
+                      Ofis örneğini tek tıkla yükleyebilir veya tarih, saat, fotoğraf ve e-posta içeren
+                      kendi panonuzu açabilirsiniz.
                     </p>
                     <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                       <button
@@ -701,7 +768,9 @@ export function WorkspaceView({
                         disabled={seedingOffice}
                         className="tm-btn-primary w-full sm:w-auto"
                       >
-                        {seedingOffice && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                        {seedingOffice && (
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        )}
                         Ofis şablonunu kullan
                       </button>
                       <button
@@ -743,252 +812,253 @@ export function WorkspaceView({
 
               {boardDetail && !detailLoading && !detailError && (
                 <>
-                  {/* Notion-Style Page Cover & Metadata Header */}
-                  {(boardDetail.coverImage ||
-                    (boardDueInfo && boardDueInfo.state !== 'none') ||
-                    boardDetail.contactEmail || boardDetail.description) && (
-                    <div className="shrink-0 rounded-[12px] border border-[var(--tm-border)] bg-white overflow-hidden shadow-[var(--tm-shadow-sm)]">
-                      {boardDetail.coverImage && (
-                        <div className="relative h-24 sm:h-28 w-full overflow-hidden bg-[var(--tm-surface-muted)]">
-                          <img
-                            src={boardDetail.coverImage}
-                            alt={`${boardDetail.title} kapak fotoğrafı`}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+                  <FocusBoard
+                    board={boardDetail}
+                    view={view}
+                    switchView={go}
+                    createList={createList}
+                    editList={(list) => setListModal({ open: true, mode: 'edit', list })}
+                    removeList={(l) => setConfirmState({ kind: 'list', id: l.id, title: l.title })}
+                    edit={editTask}
+                    toggle={handleToggleComplete}
+                    create={(id, day, time) => {
+                      const listId = id || boardDetail.lists[0]?.id;
+                      if (!listId) return createList();
+                      setTaskModal({ open: true, mode: 'create', listId, task: null, day, time });
+                    }}
+                    openAI={() => setAgentOpen(true)}
+                    date={date}
+                    setDate={setDate}
+                    query={searchQuery}
+                    search={setSearchQuery}
+                    status={statusFilter}
+                    filter={setStatusFilter}
+                  />
+                  {view === 'full' && (
+                    <>
+                      {/* Notion-Style Page Cover & Metadata Header */}
+                      {(boardDetail.coverImage ||
+                        (boardDueInfo && boardDueInfo.state !== 'none') ||
+                        boardDetail.contactEmail ||
+                        boardDetail.description) && (
+                        <div className="shrink-0 rounded-[12px] border border-[var(--tm-border)] bg-white overflow-hidden shadow-[var(--tm-shadow-sm)]">
+                          {boardDetail.coverImage && (
+                            <div className="relative h-24 sm:h-28 w-full overflow-hidden bg-[var(--tm-surface-muted)]">
+                              <img
+                                src={boardDetail.coverImage}
+                                alt={`${boardDetail.title} kapak fotoğrafı`}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+                            </div>
+                          )}
+                          <div className="px-3.5 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--tm-text-secondary)]">
+                            {boardDueInfo && boardDueInfo.state !== 'none' && (
+                              <span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
+                                <CalendarClock
+                                  className="w-3.5 h-3.5 text-[var(--tm-text-muted)]"
+                                  aria-hidden="true"
+                                />
+                                {boardDueInfo.label}
+                              </span>
+                            )}
+                            {boardDetail.contactEmail && (
+                              <a
+                                href={`mailto:${boardDetail.contactEmail}`}
+                                className="inline-flex items-center gap-1.5 font-medium text-[var(--tm-accent)] hover:underline"
+                              >
+                                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                                {boardDetail.contactEmail}
+                              </a>
+                            )}
+                            {boardDetail.description && (
+                              <span className="text-[var(--tm-text-muted)] truncate max-w-lg">
+                                {boardDetail.description}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       )}
-                      <div className="px-3.5 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--tm-text-secondary)]">
-                        {boardDueInfo && boardDueInfo.state !== 'none' && (
-                          <span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
-                            <CalendarClock className="w-3.5 h-3.5 text-[var(--tm-text-muted)]" aria-hidden="true" />
-                            {boardDueInfo.label}
-                          </span>
-                        )}
-                        {boardDetail.contactEmail && (
-                          <a
-                            href={`mailto:${boardDetail.contactEmail}`}
-                            className="inline-flex items-center gap-1.5 font-medium text-[var(--tm-accent)] hover:underline"
-                          >
-                            <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                            {boardDetail.contactEmail}
-                          </a>
-                        )}
-                        {boardDetail.description && (
-                          <span className="text-[var(--tm-text-muted)] truncate max-w-lg">
-                            {boardDetail.description}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                      {/* AI Task Bar + Assistant Trigger */}
+                      <AiTaskBar
+                        lists={boardDetail.lists}
+                        loading={aiAddingTask}
+                        onAddWithAi={handleAiAddTask}
+                        onOpenAgent={() => setAgentOpen(true)}
+                      />
+                      {/* Toolbar: summary counts, search, status filter */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+                        <span className="text-xs text-[var(--tm-text-muted)] tabular-nums whitespace-nowrap">
+                          {boardDetail.lists.length} liste · {activeCompletedTasks}/{activeTotalTasks}{' '}
+                          tamamlandı
+                        </span>
+                      </div>{' '}
+                      {/* Kanban Lists Area */}
+                      <div className="lg:flex-1 lg:min-h-0 overflow-x-auto lg:overflow-y-hidden tm-kanban-scroll pb-4 lg:pb-2">
+                        <div className="flex items-start gap-3.5 lg:h-full">
+                          {boardDetail.lists.map((list, idx) => {
+                            const visibleTasks = filterTasks(list.tasks, searchQuery, statusFilter);
+                            const laneIdx = idx % 5;
+                            const listDue = getDueDateInfo(list.dueDate, false, undefined, list.dueTime);
 
-                  {/* AI Task Bar + Assistant Trigger */}
-                  <AiTaskBar
-                    lists={boardDetail.lists}
-                    loading={aiAddingTask}
-                    onAddWithAi={handleAiAddTask}
-                    onOpenAgent={() => setAgentOpen(true)}
-                  />
+                            return (
+                              <section
+                                key={list.id}
+                                className={`tm-lane-${laneIdx} w-[294px] sm:w-[308px] shrink-0 lg:max-h-full flex flex-col rounded-[12px] overflow-hidden`}
+                                aria-label={`Liste: ${list.title}`}
+                              >
+                                {/* Optional List Cover Photo */}
+                                {list.coverImage && (
+                                  <div className="h-16 w-full overflow-hidden bg-[var(--tm-surface-muted)] shrink-0">
+                                    <img
+                                      src={list.coverImage}
+                                      alt={`${list.title} fotoğrafı`}
+                                      referrerPolicy="no-referrer"
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </div>
+                                )}
 
-                  {/* Toolbar: summary counts, search, status filter */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
-                    <span className="text-xs text-[var(--tm-text-muted)] tabular-nums whitespace-nowrap">
-                      {boardDetail.lists.length} liste · {activeCompletedTasks}/{activeTotalTasks} tamamlandı
-                    </span>
+                                {/* List Header with full metadata */}
+                                <div className="px-3.5 pt-3 pb-2 shrink-0 space-y-1.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <h2 className="text-[13.5px] font-bold text-[var(--tm-text)] truncate">
+                                        {list.title}
+                                      </h2>
+                                      <span
+                                        className={`tm-lane-chip-${laneIdx} inline-flex items-center justify-center min-w-[20px] h-[18px] px-1.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0`}
+                                      >
+                                        {list.tasks.length}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-0.5 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => setListModal({ open: true, mode: 'edit', list })}
+                                        className="tm-icon-btn w-7 h-7"
+                                        aria-label={`Listeyi düzenle: ${list.title}`}
+                                      >
+                                        <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setConfirmState({
+                                            kind: 'list',
+                                            id: list.id,
+                                            title: list.title,
+                                          })
+                                        }
+                                        className="tm-icon-btn w-7 h-7 hover:text-[var(--tm-high-text)] hover:bg-[var(--tm-high-bg)]"
+                                        aria-label={`Listeyi sil: ${list.title}`}
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                      </button>
+                                    </div>
+                                  </div>
 
-                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                      <div className="relative flex-1 sm:flex-initial sm:w-56">
-                        <Search
-                          className="w-3.5 h-3.5 text-[var(--tm-text-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                          aria-hidden="true"
-                        />
-                        <input
-                          type="search"
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder="Görev, kişi veya mail ara..."
-                          className="tm-input pl-8 py-1.5 text-xs"
-                          aria-label="Panoda görev ara"
-                        />
-                      </div>
-
-                      <div
-                        className="inline-flex items-center p-0.5 rounded-[var(--tm-radius-sm)] bg-[var(--tm-surface-muted)] border border-[var(--tm-border)] shrink-0"
-                        role="group"
-                        aria-label="Görev durumu filtresi"
-                      >
-                        {(
-                          [
-                            { id: 'all', label: 'Tümü' },
-                            { id: 'open', label: 'Açık' },
-                            { id: 'completed', label: 'Biten' },
-                          ] as const
-                        ).map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setStatusFilter(item.id)}
-                            className={`px-2.5 py-1 text-xs font-medium rounded-[5px] transition-colors cursor-pointer whitespace-nowrap ${
-                              statusFilter === item.id
-                                ? 'bg-white text-[var(--tm-text)] shadow-[var(--tm-shadow-sm)]'
-                                : 'text-[var(--tm-text-secondary)] hover:text-[var(--tm-text)]'
-                            }`}
-                            aria-pressed={statusFilter === item.id}
-                          >
-                            {item.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Kanban Lists Area */}
-                  <div className="lg:flex-1 lg:min-h-0 overflow-x-auto lg:overflow-y-hidden tm-kanban-scroll pb-4 lg:pb-2">
-                    <div className="flex items-start gap-3.5 lg:h-full">
-                      {boardDetail.lists.map((list, idx) => {
-                        const visibleTasks = filterTasks(list.tasks, searchQuery, statusFilter);
-                        const laneIdx = idx % 5;
-                        const listDue = getDueDateInfo(list.dueDate, false, undefined, list.dueTime);
-
-                        return (
-                          <section
-                            key={list.id}
-                            className={`tm-lane-${laneIdx} w-[294px] sm:w-[308px] shrink-0 lg:max-h-full flex flex-col rounded-[12px] overflow-hidden`}
-                            aria-label={`Liste: ${list.title}`}
-                          >
-                            {/* Optional List Cover Photo */}
-                            {list.coverImage && (
-                              <div className="h-16 w-full overflow-hidden bg-[var(--tm-surface-muted)] shrink-0">
-                                <img
-                                  src={list.coverImage}
-                                  alt={`${list.title} fotoğrafı`}
-                                  referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                            )}
-
-                            {/* List Header with full metadata */}
-                            <div className="px-3.5 pt-3 pb-2 shrink-0 space-y-1.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <h2 className="text-[13.5px] font-bold text-[var(--tm-text)] truncate">
-                                    {list.title}
-                                  </h2>
-                                  <span
-                                    className={`tm-lane-chip-${laneIdx} inline-flex items-center justify-center min-w-[20px] h-[18px] px-1.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0`}
-                                  >
-                                    {list.tasks.length}
-                                  </span>
+                                  {(list.description ||
+                                    listDue.state !== 'none' ||
+                                    list.contactEmail) && (
+                                    <div className="space-y-1 text-[11px] text-[var(--tm-text-muted)]">
+                                      {list.description && (
+                                        <p className="leading-snug line-clamp-2">{list.description}</p>
+                                      )}
+                                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                                        {listDue.state !== 'none' && (
+                                          <span className="inline-flex items-center gap-1 tabular-nums">
+                                            <CalendarClock className="w-3 h-3" aria-hidden="true" />
+                                            {listDue.label}
+                                          </span>
+                                        )}
+                                        {list.contactEmail && (
+                                          <a
+                                            href={`mailto:${list.contactEmail}`}
+                                            className="inline-flex items-center gap-1 text-[var(--tm-accent)] hover:underline truncate max-w-full"
+                                          >
+                                            <Mail className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                            <span className="truncate">{list.contactEmail}</span>
+                                          </a>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
-                                <div className="flex items-center gap-0.5 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => setListModal({ open: true, mode: 'edit', list })}
-                                    className="tm-icon-btn w-7 h-7"
-                                    aria-label={`Listeyi düzenle: ${list.title}`}
-                                  >
-                                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                  </button>
+
+                                {/* Task Cards */}
+                                <div className="lg:flex-1 lg:overflow-y-auto px-3 pb-2 space-y-2.5 tm-kanban-scroll">
+                                  {visibleTasks.length === 0 ? (
+                                    <p className="py-6 px-3 text-center text-xs text-[var(--tm-text-muted)] border border-dashed border-[var(--tm-border-strong)] rounded-[10px]">
+                                      {list.tasks.length === 0
+                                        ? 'Bu listede henüz görev yok.'
+                                        : 'Filtreye uygun görev bulunamadı.'}
+                                    </p>
+                                  ) : (
+                                    visibleTasks.map((task) => (
+                                      <TaskCard
+                                        key={task.id}
+                                        task={task}
+                                        aiLoading={Boolean(aiTaskLoadingIds[task.id])}
+                                        onToggleComplete={(t) => void handleToggleComplete(t)}
+                                        onEdit={(t) =>
+                                          setTaskModal({
+                                            open: true,
+                                            mode: 'edit',
+                                            listId: t.listId,
+                                            task: t,
+                                          })
+                                        }
+                                        onDelete={(t) =>
+                                          setConfirmState({ kind: 'task', id: t.id, title: t.title })
+                                        }
+                                        onGenerateSubtasks={(t) => void handleGenerateSubtasks(t)}
+                                        onToggleSubtask={(t, subId) =>
+                                          void handleToggleSubtask(t, subId)
+                                        }
+                                      />
+                                    ))
+                                  )}
+                                </div>
+
+                                {/* Add Task Button */}
+                                <div className="p-2.5 pt-1.5 shrink-0">
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      setConfirmState({ kind: 'list', id: list.id, title: list.title })
+                                      setTaskModal({
+                                        open: true,
+                                        mode: 'create',
+                                        listId: list.id,
+                                        task: null,
+                                      })
                                     }
-                                    className="tm-icon-btn w-7 h-7 hover:text-[var(--tm-high-text)] hover:bg-[var(--tm-high-bg)]"
-                                    aria-label={`Listeyi sil: ${list.title}`}
+                                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-[7px] text-xs font-medium text-[var(--tm-text-secondary)] hover:bg-white hover:text-[var(--tm-text)] border border-transparent hover:border-[var(--tm-border)] transition-colors cursor-pointer"
                                   >
-                                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                                    Görev Ekle
                                   </button>
                                 </div>
-                              </div>
+                              </section>
+                            );
+                          })}
 
-                              {(list.description || listDue.state !== 'none' || list.contactEmail) && (
-                                <div className="space-y-1 text-[11px] text-[var(--tm-text-muted)]">
-                                  {list.description && (
-                                    <p className="leading-snug line-clamp-2">{list.description}</p>
-                                  )}
-                                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                                    {listDue.state !== 'none' && (
-                                      <span className="inline-flex items-center gap-1 tabular-nums">
-                                        <CalendarClock className="w-3 h-3" aria-hidden="true" />
-                                        {listDue.label}
-                                      </span>
-                                    )}
-                                    {list.contactEmail && (
-                                      <a
-                                        href={`mailto:${list.contactEmail}`}
-                                        className="inline-flex items-center gap-1 text-[var(--tm-accent)] hover:underline truncate max-w-full"
-                                      >
-                                        <Mail className="w-3 h-3 shrink-0" aria-hidden="true" />
-                                        <span className="truncate">{list.contactEmail}</span>
-                                      </a>
-                                    )}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Task Cards */}
-                            <div className="lg:flex-1 lg:overflow-y-auto px-3 pb-2 space-y-2.5 tm-kanban-scroll">
-                              {visibleTasks.length === 0 ? (
-                                <p className="py-6 px-3 text-center text-xs text-[var(--tm-text-muted)] border border-dashed border-[var(--tm-border-strong)] rounded-[10px]">
-                                  {list.tasks.length === 0
-                                    ? 'Bu listede henüz görev yok.'
-                                    : 'Filtreye uygun görev bulunamadı.'}
-                                </p>
-                              ) : (
-                                visibleTasks.map((task) => (
-                                  <TaskCard
-                                    key={task.id}
-                                    task={task}
-                                    aiLoading={Boolean(aiTaskLoadingIds[task.id])}
-                                    onToggleComplete={(t) => void handleToggleComplete(t)}
-                                    onEdit={(t) =>
-                                      setTaskModal({ open: true, mode: 'edit', listId: t.listId, task: t })
-                                    }
-                                    onDelete={(t) =>
-                                      setConfirmState({ kind: 'task', id: t.id, title: t.title })
-                                    }
-                                    onGenerateSubtasks={(t) => void handleGenerateSubtasks(t)}
-                                    onToggleSubtask={(t, subId) => void handleToggleSubtask(t, subId)}
-                                  />
-                                ))
-                              )}
-                            </div>
-
-                            {/* Add Task Button */}
-                            <div className="p-2.5 pt-1.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setTaskModal({ open: true, mode: 'create', listId: list.id, task: null })
-                                }
-                                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-[7px] text-xs font-medium text-[var(--tm-text-secondary)] hover:bg-white hover:text-[var(--tm-text)] border border-transparent hover:border-[var(--tm-border)] transition-colors cursor-pointer"
-                              >
-                                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                                Görev Ekle
-                              </button>
-                            </div>
-                          </section>
-                        );
-                      })}
-
-                      {/* Add New List Button (opens full ListModal!) */}
-                      <div className="w-[216px] shrink-0 pr-1">
-                        <button
-                          type="button"
-                          onClick={() => setListModal({ open: true, mode: 'create', list: null })}
-                          className="w-full h-11 flex items-center justify-center gap-1.5 rounded-[10px] bg-white border border-dashed border-[var(--tm-border-strong)] text-xs font-semibold text-[var(--tm-text-secondary)] hover:border-[var(--tm-text)] hover:text-[var(--tm-text)] transition-colors cursor-pointer"
-                        >
-                          <Plus className="w-4 h-4" aria-hidden="true" />
-                          Yeni Liste Ekle
-                        </button>
+                          {/* Add New List Button (opens full ListModal!) */}
+                          <div className="w-[216px] shrink-0 pr-1">
+                            <button
+                              type="button"
+                              onClick={() => setListModal({ open: true, mode: 'create', list: null })}
+                              className="w-full h-11 flex items-center justify-center gap-1.5 rounded-[10px] bg-white border border-dashed border-[var(--tm-border-strong)] text-xs font-semibold text-[var(--tm-text-secondary)] hover:border-[var(--tm-text)] hover:text-[var(--tm-text)] transition-colors cursor-pointer"
+                            >
+                              <Plus className="w-4 h-4" aria-hidden="true" />
+                              Yeni Liste Ekle
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    </>
+                  )}
                 </>
               )}
             </>
@@ -1044,6 +1114,8 @@ export function WorkspaceView({
         mode={taskModal.mode}
         lists={boardDetail?.lists ?? []}
         defaultListId={taskModal.listId}
+        day={taskModal.day}
+        time={taskModal.time}
         defaultEmail={user.email}
         task={taskModal.task}
         submitting={taskSaving}
@@ -1051,8 +1123,14 @@ export function WorkspaceView({
         onClose={() => setTaskModal({ open: false, mode: 'create', listId: '', task: null })}
       />
 
-
-      {agentOpen&&<AiAgentDrawer board={boardDetail} busy={aiAddingTask} onAdd={handleAiAddTask} onClose={()=>setAgentOpen(false)}/>}
+      {agentOpen && (
+        <AiAgentDrawer
+          board={boardDetail}
+          busy={aiAddingTask}
+          onAdd={handleAiAddTask}
+          onClose={() => setAgentOpen(false)}
+        />
+      )}
       <ConfirmDialog
         open={confirmState !== null}
         title={
