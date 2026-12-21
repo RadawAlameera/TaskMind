@@ -10,7 +10,7 @@ os.environ["GEMINI_API_KEY"] = ""
 
 
 @pytest.fixture
-def client():
+def guest():
     from app.core.database import Base, engine
     from app.main import app
 
@@ -18,3 +18,17 @@ def client():
     with TestClient(app) as client:
         yield client
     engine.dispose()
+
+
+def sign_in(client, email):
+    data = {"email": email, "password": secrets.token_hex(12)}
+    assert client.post("/auth/register", json=data).status_code == 201
+    token = client.post("/auth/login", json=data).json()["access_token"]
+    client.headers["Authorization"] = "Bearer " + token
+    return data
+
+
+@pytest.fixture
+def client(guest):
+    sign_in(guest, "a@example.org")
+    return guest
