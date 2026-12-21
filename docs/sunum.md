@@ -2,8 +2,8 @@
 
 | Süre | Gösterim | Açıklanacak karar |
 |---|---|---|
-| 0–3 dk | Yeni hesap aç, yerel .eml bağlantısını doğrula, giriş yap ve pano oluştur. | Kullanıcının verileri pano üzerinden ayrılır. |
-| 3–7 dk | Görev ekle, başlığa tıkla, tarih ve hedef listeyi değiştir. | Tarayıcı PUT gönderir, servis hedef panoyu doğrular, SQLAlchemy kaydeder. |
+| 0–3 dk | Yeni hesap aç, yerel .eml bağlantısını doğrula, giriş yap ve pano ve iki liste oluştur. | Kullanıcının verileri pano üzerinden ayrılır. |
+| 3–7 dk | Görev ekle, düzenleme simgesine tıkla, tarih ve hedef listeyi değiştir. | Tarayıcı PATCH gönderir, servis hedef panoyu doğrular, SQLAlchemy kaydeder. |
 | 7–11 dk | README diyagramı ve workspace.py içindeki task metodunu aç. | Görevden listeye ve panoya gitmenin sahiplik kontrolünü nasıl sağladığını göster. |
 | 11–15 dk | test_auth.py içindeki iki hesaplı testi çalıştır. | JWT kimliği belirler. Bir kayda erişim hakkını servis kontrol eder. |
 | 15–20 dk | Gemini ile görev ekle ve alt görevlere böl. | Sistem talimatı, veri sınırı, JSON şeması ve kayıt sırasını göster. Anahtar yoksa test_ai.py içindeki mock akışını açıkça belirt. |
@@ -22,8 +22,8 @@
 
 **Bir testi nasıl izole ederim?** backend dizininde `python -m pytest tests/integration/test_auth.py::test_private -v` ile yalnızca sahiplik testini çalıştır.
 
-**Bağlantı neden tek kullanımlık?** Servis özeti ve süreyi kontrol ederek satırı siler. Kullanıcı güncellemesiyle aynı işlemde kaydedildiği için ikinci istek aynı kaydı tüketemez.
+**Bağlantı neden tek kullanımlık?** Servis özeti ve süreyi kontrol ederek used_at alanını tek bir koşullu güncellemeyle işaretler. Kullanıcı güncellemesiyle aynı işlemde kaydedildiği için ikinci istek aynı kaydı tüketemez.
 
 **Google kimliği ve TaskMind oturumu nasıl ayrılır?** Google ID token yalnızca Google girişinde kabul edilir. Sunucu doğrulamayı bitirdikten sonra uygulamanın kendi JWT belirtecini verir.
 
-**Şifre değişince eski oturum neden kapanır?** JWT içindeki sürüm kullanıcının güncel session_version alanıyla karşılaştırılır. Şifre değişikliği bu alanı artırır.
+**Şifre değişince eski oturum neden kapanır?** JWT içindeki sürüm kullanıcının güncel token_version alanıyla karşılaştırılır. Şifre değişikliği bu alanı artırır.
