@@ -32,8 +32,6 @@ class Auth:
             or not security.verify(data.password, user.hashed_password)
         ):
             raise HTTPException(401, "E-posta veya parola hatalı.")
-        if not user.is_verified:
-            raise HTTPException(403, "Giriş için önce e-postanı doğrula.")
         return self.session(user)
 
     def google(self, credential):
@@ -58,7 +56,6 @@ class Auth:
 
     def session(self, user):
         return {
-            "email": user.email,
             "access_token": security.token(user.id, user.token_version),
             "token_type": "bearer",
         }
