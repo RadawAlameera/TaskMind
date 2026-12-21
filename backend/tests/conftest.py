@@ -1,13 +1,10 @@
 import os
 import secrets
-import tempfile
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-folder = tempfile.TemporaryDirectory()
-os.environ["DATABASE_URL"] = f"sqlite:///{Path(folder.name) / 'test.db'}"
+os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["JWT_SECRET"] = secrets.token_hex(32)
 os.environ["GEMINI_API_KEY"] = ""
 

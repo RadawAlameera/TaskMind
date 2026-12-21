@@ -1,5 +1,5 @@
 from app.core.config import settings
-from sqlalchemy import create_engine
+from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session
 
 
@@ -7,7 +7,11 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(settings.database_url, connect_args={"check_same_thread": False})
+engine = create_engine(
+    settings.database_url,
+    poolclass=StaticPool if settings.database_url == "sqlite://" else None,
+    connect_args={"check_same_thread": False},
+)
 
 
 def session():
