@@ -24,7 +24,7 @@ Bu günlük, TaskMind için hangi önerilerin uygulandığını, hangilerinin re
 - **Amaç** — Uygulama özelliklerinin yanında güvenlik ve kalite kontrollerini planlamak.
 - **Öneri** — JWT, girdi doğrulaması, CI, Docker, SonarCloud ve mimari karar kayıtları.
 - **Karar** — Bu başlıklar plana alındı. Sürükle bırak ve bildirimler sonraya bırakıldı.
-- **Kontrol** — [CI](../.github/workflows/ci.yml) ve [SonarCloud iş akışı](../.github/workflows/sonar.yml) ayrı değerlendirildi. CI çalıştı. SonarCloud yapılandırması eksik olduğu için analiz atlandı.
+- **Kontrol** — [CI](../.github/workflows/ci.yml) ve [SonarCloud iş akışı](../.github/workflows/sonar.yml) ayrı değerlendirildi. CI çalıştı. GitHub’daki isteğe bağlı tarama işi atlandı. Daha sonra [SonarQube Cloud otomatik analizi](dogrulama.md#sonarqube-cloud) tamamlandı.
 
 ## K3 · Geliştirme talimatları
 

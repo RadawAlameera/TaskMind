@@ -21,4 +21,10 @@ Güncellemeden önceki SQLite yedeğindeki kullanıcı, pano, liste ve görev ka
 - Çalışan API üzerinde deneme kullanıcısı doğrulamadan önce giriş yaptı. Pano isteği 403 döndü. Yerel geliştirme postasındaki bağlantı için API ilk kullanımda 200, ikinci kullanımda 400 döndü.
 - Şifre değişiminden sonra önceki JWT reddedildi. Yeni şifreyle açılan oturumda görev tekrar okundu. SQLite dosyasında oluşturulan kayıt bulundu. Bütünlük ve yabancı anahtar denetimlerinde hata çıkmadı.
 - Önizlemede 18 kartlı bir sütunla Pano ve Ayrıntılar ekranları denendi. Giriş ekranında istemci kimliği olmadığı için Google düğmesi görünmedi.
-- Google kimlik doğrulama testlerinde doğrulayıcı taklit edildi. Canlı Google, SMTP ve Gemini çağrılarının başarısı doğrulanmadı. GitHub PR sayısı, depo görünürlüğü ve SonarCloud derecesi için dış servis kayıtları gerekli.
+- Google kimlik doğrulama testlerinde doğrulayıcı taklit edildi. Canlı Google, SMTP ve Gemini çağrılarının başarısı doğrulanmadı.
+
+## SonarQube Cloud
+
+[Otomatik analiz](https://sonarcloud.io/dashboard?id=aimniv_TaskMind) ilk kez 21 Aralık 2026 saat 22.24 UTC’de, Türkiye saatiyle 22 Aralık 2026 saat 01.24’te tamamlandı. [Analiz geçmişindeki](https://sonarcloud.io/api/project_analyses/search?project=aimniv_TaskMind) ilk sürüm `312ba3b` ile eşleşti. İlk sonuçta güvenlik C, güvenilirlik C ve bakım kolaylığı A olarak ölçüldü. [Kalite kapısı](https://sonarcloud.io/api/qualitygates/project_status?projectKey=aimniv_TaskMind) ilk ölçümde `NONE` döndürdü.
+
+GitHub Actions içindeki isteğe bağlı tarama işi ayrı bir yöntemdir. Otomatik analiz etkin olduğu için ikinci bir tarama başlatılmadı.
