@@ -73,7 +73,7 @@ flowchart LR
 
 **Neden bu mimari?** Bir görev güncellendiğinde API, isteğin biçimini doğrular. Servis, kullanıcının görevin bağlı olduğu panoya erişimini kontrol eder. Repository, değişikliği SQLite’a kaydeder. Bu ayrım sayesinde sahiplik kontrollerini ve Gemini yanıtlarını ayrı ayrı test edebiliriz.
 
-## Kurulum
+## Kurulum ve Çalıştırma
 
 Python 3.12 ve Node.js 24 ile aşağıdaki PowerShell komutlarını proje kökünde çalıştır. Yeni bir kopyada önce yerel ayar dosyasını oluştur. Bu komut mevcut dosyanın üzerine yazmaz.
 
@@ -83,7 +83,7 @@ if (!(Test-Path .env)) {
 }
 ```
 
-Docker kullanırken Python kurulu değilse `.env.example` dosyasını `.env` adıyla kopyala ve JWT_SECRET için parola yöneticisiyle en az 32 karakterlik rastgele bir değer üret. Gemini ayarları aşağıda açıklanmıştır.
+Docker kullanırken Python kurulu değilse `.env.example` dosyasını `.env` adıyla kopyala ve JWT_SECRET için parola yöneticisiyle en az 32 karakterlik rastgele bir değer üret. Gemini için `GEMINI_API_KEY` ve `GEMINI_MODEL` değerlerini sunucuda tanımla. Bu ayarlar eksikse yapay zekâ istekleri HTTP 503 döndürür.
 
 ### Ortam değişkenleri
 
@@ -109,7 +109,7 @@ Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Bu bilgisayarda hazır gelen sanal ortamı kullanıyorsan ilk iki satırı atla. İkinci terminalde proje kökünden arayüzü çalıştır.
+İkinci terminalde proje kökünden arayüzü çalıştır.
 
 ```powershell
 Set-Location frontend
@@ -127,7 +127,14 @@ Yerel sunucuları kapat ve proje kökünde çalıştır.
 docker compose up --build
 ```
 
-Nginx arayüzü 5173, Uvicorn API’yi 8000 portunda sunar. SQLite dosyası `storage` biriminde saklanır. Bu birim yerel çalışma dosyasından ayrıdır. `docker compose down` ile durdurabilirsin. Ortam değişikliklerinden sonra `docker compose up -d --force-recreate` kullan.
+[Compose yapılandırması](docker-compose.yml) iki servisi de yalnızca yerel bilgisayara açar.
+
+| Servis | Bilgisayar → konteyner | Adres |
+|---|---|---|
+| React ve Nginx | `127.0.0.1:5173 → 80` | [Arayüz](http://localhost:5173) |
+| FastAPI ve Uvicorn | `127.0.0.1:8000 → 8000` | [API belgeleri](http://localhost:8000/docs) |
+
+SQLite dosyası `storage` biriminde saklanır. Bu birim, elle çalıştırmada kullanılan `taskmind.db` dosyasından ayrıdır. Servisleri durdurmak için `docker compose down` kullan. Vite ayarları derleme sırasında okunduğundan değiştirdiğinde `docker compose up --build` komutunu tekrar çalıştır.
 
 ## Hesap ve e-posta kurulumu
 
@@ -149,7 +156,9 @@ Proje kökündeki `.env.example` alanlarını `.env` dosyana aktar. Gerçek paro
 3. FRONTEND_URL e-postadaki bağlantıların kök adresidir. CORS_ORIGIN tarayıcıya izin verilen CORS kaynağıdır. Yerelde ikisini de `http://localhost:5173` olarak ayarla.
 4. API’yi yeniden başlatıp kendi adresinle dene. Posta arka planda gönderilir. Başarılı HTTP yanıtı teslim garantisi vermez. Sağlayıcının kayıtlarını ve sunucudaki genel hata uyarısını kontrol et.
 
-### Google ile devam et
+### İsteğe bağlı Google yapılandırması
+
+Google kimlik doğrulama testlerinde sağlayıcının yanıtı taklit edildi. Bu sürüm canlı bir Google hesabıyla doğrulanmadı.
 
 1. [Google Cloud Console](https://console.cloud.google.com/) içinde proje seç. Google Auth Platform altında uygulama bilgilerini ve hedef kitleyi ayarla. Test modunda kullanacağın hesapları ekle.
 2. Clients bölümünden **Web application** türünde OAuth istemcisi oluştur.
@@ -157,7 +166,7 @@ Proje kökündeki `.env.example` alanlarını `.env` dosyana aktar. Gerçek paro
 4. Aynı istemci kimliğini GOOGLE_CLIENT_ID ve VITE_GOOGLE_CLIENT_ID alanlarına yaz. VITE_ değerleri tarayıcıya gider. İstemci sırrı girme.
 5. Her iki süreci yeniden başlat. Docker için `docker compose up --build` çalıştır. Frontend kimliği boşsa Google betiği ve düğmesi yüklenmez. Ayarladıktan sonra kayıt ve giriş sayfalarında [resmî düğmeyi](https://developers.google.com/identity/gsi/web/guides/display-button) dene.
 
-### API ve güvenlik
+### API ve oturum akışı
 
 [Bağlayıcı sözleşme](docs/PROJE.md) istek gövdelerini ve tüm yöntemleri listeler. Kayıt, giriş ve e-posta işlemleri `/api/auth` altındadır. Girişten dönen JWT, Authorization başlığında Bearer olarak iletilir. İstemci adı e-posta adresinin @ öncesindeki bölümünden türetilir.
 
