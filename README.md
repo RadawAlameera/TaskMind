@@ -2,6 +2,16 @@
 
 TaskMind, ders ve proje işlerini panolar, listeler ve görevler halinde düzenleyen bir web uygulamasıdır. Kullanıcı hesabına giriş yaptıktan sonra panolarını seçebilir, görevleri taşıyabilir, öncelik ve tarih belirleyebilir. Gemini, serbest metinden görev çıkarır ve büyük görevleri adımlara ayırır.
 
+## Kullanılan diller ve kod dağılımı
+
+| Dil | Kullanım alanı |
+| --- | --- |
+| TypeScript | React arayüzü ve API istemcisi |
+| Python | FastAPI, veritabanı işlemleri ve Gemini entegrasyonu |
+| CSS | Pano düzeni ve görsel stiller |
+| HTML | Web uygulamasının giriş sayfası |
+| Dockerfile | Frontend ve backend imajlarının oluşturulması |
+
 ## Mimari
 
 ```mermaid
