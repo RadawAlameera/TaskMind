@@ -24,7 +24,17 @@ flowchart LR
 - `repositories/store.py` ORM sorgularını ve kaydetme işlemlerini toplar. SQLite tek dosyalı olduğu için sınıf demosunda ayrı bir veritabanı sunucusu gerektirmez. Tablolar başlangıçta oluşturulur. Eski kullanıcı tablosunu başlangıçta `repositories/migrate.py` günceller.
 - `models` kalıcı alanları, `schemas` Pydantic v2 ile kabul edilen verileri tanımlar. User → Board → TaskList → Task zincirinde bir görev en fazla bir düzey alt görev taşır. Alt görev aynı tabloda `parent_task_id` ile ana göreve bağlanır.
 - ZIP’teki React ve TypeScript arayüzü Vite ile derlenir. Tailwind ve CSS tasarımı korunur. `frontend/src/api/client.ts` ekranların kullandığı title, completed ve dueDate alanlarını API’nin name, status ve due_date alanlarına uyarlar.
-- Projenin [API sözleşmesi](docs/PROJE.md) kapsamı belirler. ZIP’teki Node sunucusu, Gmail, genel ajan, örnek ofis panoları ve sözleşmede olmayan ek form alanları kullanılmaz. Panolar ve görevler giriş yapan kullanıcının veritabanından gelir.
+- [API sözleşmesi](docs/PROJE.md) ofis alanlarını da tanımlar. Panolar, listeler ve görevler FastAPI üzerinden SQLite’a kaydedilir. AI Asistan seçilen listeye doğal dilden görev ekler.
+
+## Ofis panosunu deneme
+
+Giriş yaptıktan sonra **Ofis şablonunu kullan** seçeneğine tıkla. Her tıklama dört liste ve 11 örnek görev içeren ayrı bir pano oluşturur. Mevcut panolar korunur. Tarihler oluşturma gününe göre ayarlanır. Görev Ekle penceresinde oda, sorumlu kişi, iletişim adresi ve saat girebilir, beş kapaktan birini seçebilir veya fotoğraf yükleyebilirsin. İletişim alanı otomatik e-posta göndermez.
+
+### Gmail · Önemli Mailler
+
+Google giriş kurulumuna ek olarak aynı Cloud projesinde Gmail API’yi etkinleştir. OAuth izin ekranına `https://www.googleapis.com/auth/gmail.metadata` kapsamını ekle. Test modunda kullanacağın adresi test kullanıcıları arasına al. `VITE_GOOGLE_CLIENT_ID` ayarından sonra Vite’ı yeniden başlat. Gmail sayfasında **Google ile Gmail'i Bağla** düğmesinden ayrıca izin ver.
+
+Tarayıcı son 20 gelen iletinin gönderen, konu, tarih ve etiket bilgilerini alır. Yıldız, önem ve okunma durumuna göre sıralar. Gövde ve ekleri almaz. Erişim belirteci bellekte tutulur. Seçtiğin iletiyi göreve dönüştürdüğünde görev bilgileri TaskMind’a kaydedilir. Ayrıntılar için [Google yetkilendirme akışına](https://developers.google.com/identity/oauth2/web/guides/use-token-model) ve [Gmail ileti alanlarına](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get) bak.
 
 ## Kurulum
 

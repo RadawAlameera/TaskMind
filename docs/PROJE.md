@@ -35,3 +35,10 @@ API:
 Doğrulanmamış kullanıcı giriş yapabilir; board, list, task ve AI endpoint'leri 403 {"detail":"email_not_verified"} döner.
 
 .env: DATABASE_URL, JWT_SECRET, ACCESS_TOKEN_EXPIRE_MINUTES, GEMINI_API_KEY, GEMINI_MODEL, CORS_ORIGIN, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM, FRONTEND_URL, GOOGLE_CLIENT_ID, VITE_GOOGLE_CLIENT_ID, VITE_API_URL
+
+## Ofis arayüzü için geriye uyumlu ekler
+
+- Board, TaskList ve Task için isteğe bağlı due_time (HH:MM), contact_email ve cover_image (yerel kapak yolu veya en fazla 900000 karakterlik JPEG veri adresi).
+- Board ve TaskList için description ve due_date, Task için location ve assignee.
+- POST /api/boards/templates/office doğrulanmış kullanıcı için ayrı bir örnek pano oluşturur. Mevcut panolara dokunmaz.
+- Gmail bağlantısı tarayıcıda ayrı OAuth izni kullanır. Göreve dönüştürme mevcut görev oluşturma endpoint’ini kullanır.
