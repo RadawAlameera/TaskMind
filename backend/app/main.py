@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 
+from app.api import boards, tasks
 from app.core.config import settings
 from app.core.database import Base, engine
 from fastapi import FastAPI
@@ -24,3 +25,7 @@ app.add_middleware(
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+app.include_router(boards.router)
+app.include_router(tasks.router)

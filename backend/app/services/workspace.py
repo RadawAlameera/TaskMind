@@ -1,0 +1,68 @@
+from app.models.entities import Board, Task, TaskList
+from app.repositories.store import Store
+from fastapi import Depends, HTTPException
+
+
+def owner_id():
+    return 1
+
+
+def missing():
+    raise HTTPException(404, "Kayıt bulunamadı.")
+
+
+class Workspace:
+    def __init__(self, store: Store = Depends(), owner: int = Depends(owner_id)):
+        self.store = store
+        self.owner = owner
+
+    def boards(self):
+        return self.store.boards(self.owner)
+
+    def board(self, key):
+        row = self.store.get(Board, key)
+        if not row or row.owner_id != self.owner:
+            missing()
+        return row
+
+    def column(self, key):
+        row = self.store.get(TaskList, key)
+        if not row:
+            missing()
+        self.board(row.board_id)
+        return row
+
+    def task(self, key):
+        row = self.store.get(Task, key)
+        if not row:
+            missing()
+        self.column(row.list_id)
+        return row
+
+    def add_board(self, data):
+        return self.store.save(Board(name=data.name, owner_id=self.owner))
+
+    def add_column(self, key, data):
+        return self.store.save(
+            TaskList(board_id=self.board(key).id, **data.model_dump())
+        )
+
+    def add_task(self, key, data):
+        return self.store.save(Task(list_id=self.column(key).id, **data.model_dump()))
+
+    def update(self, row, data):
+        if isinstance(row, Task) and row.list_id != data.list_id:
+            if (
+                row.parent_task_id
+                or self.column(row.list_id).board_id
+                != self.column(data.list_id).board_id
+            ):
+                raise HTTPException(422, "Görev bu listeye taşınamaz.")
+            for child in self.store.children(row.id):
+                child.list_id = data.list_id
+        for key, value in data.model_dump().items():
+            setattr(row, key, value)
+        return self.store.save(row)
+
+    def remove(self, row):
+        self.store.delete(row)
