@@ -2,6 +2,7 @@ import logging
 import secrets
 import smtplib
 import ssl
+import sys
 from email.message import EmailMessage
 from html import escape
 
@@ -27,12 +28,13 @@ class EmailService:
         )
         try:
             if not settings.smtp_host:
-                print(msg.get_content(), flush=True)
                 folder = ROOT / ".mailbox"
                 folder.mkdir(exist_ok=True, mode=0o700)
                 path = folder / (secrets.token_hex(12) + ".eml")
                 with path.open("xb") as file:
                     file.write(msg.as_bytes())
+                if sys.stdout and sys.stdout.isatty():
+                    print(msg.get_body(("plain",)).get_content(), flush=True)
                 log.info("TaskMind • %s • Geliştirme postası: %s", title, path)
                 return
             context = ssl.create_default_context()
