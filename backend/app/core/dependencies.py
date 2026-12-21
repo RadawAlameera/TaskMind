@@ -14,6 +14,6 @@ def owner_id(
 ):
     identity = decode(credentials.credentials) if credentials else None
     user = store.get(User, identity[0]) if identity else None
-    if not user or not user.is_verified or user.session_version != identity[1]:
+    if not user or not user.is_verified or user.token_version != identity[1]:
         raise HTTPException(401, "Oturum geçersiz. Tekrar giriş yapın.")
     return user.id

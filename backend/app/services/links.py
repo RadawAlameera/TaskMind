@@ -59,7 +59,7 @@ class Links:
             )
         if purpose == "reset-password":
             user.hashed_password = hash_password(data.password)
-            user.session_version += 1
+            user.token_version += 1
         user.is_verified = True
         self.store.clear_links(user.id)
         self.store.save(user)
