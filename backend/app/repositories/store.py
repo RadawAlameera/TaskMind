@@ -1,8 +1,9 @@
-from app.core.database import session
-from app.models.entities import Board, Task
 from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+from app.core.database import session
+from app.models.entities import Board, Task
 
 
 class Store:

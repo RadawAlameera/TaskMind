@@ -1,6 +1,7 @@
+from fastapi import APIRouter, Depends
+
 from app.schemas import items
 from app.services.workspace import Workspace
-from fastapi import APIRouter, Depends
 
 router = APIRouter()
 

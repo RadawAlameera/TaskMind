@@ -1,6 +1,7 @@
 import pytest
-from app.schemas.items import Item
 from pydantic import ValidationError
+
+from app.schemas.items import Item
 
 
 @pytest.mark.parametrize(

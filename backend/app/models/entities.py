@@ -1,8 +1,9 @@
 from datetime import UTC, date, datetime
 
-from app.core.database import Base
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
 
 
 def now():

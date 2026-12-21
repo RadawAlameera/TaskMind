@@ -1,6 +1,7 @@
+from fastapi import Depends, HTTPException
+
 from app.models.entities import Board, Task, TaskList
 from app.repositories.store import Store
-from fastapi import Depends, HTTPException
 
 
 def owner_id():
