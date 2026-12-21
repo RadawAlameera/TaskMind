@@ -1,5 +1,7 @@
 # TaskMind - Yapay Zeka Destekli Görev Yöneticisi
 
+[Yapay zekâ kullanım günlüğü](docs/ai-usage-log.md) · [Mimari karar kayıtları](docs/adr/README.md) · [Doğrulama notları](docs/dogrulama.md)
+
 ## Proje Hakkında
 
 TaskMind, işleri panolar, listeler ve görevler üzerinden düzenleyen bir web uygulamasıdır. İskenderun Teknik Üniversitesi **Yapay Zeka Destekli Yazılım Geliştirme** dersi için dönem projesi olarak geliştirildi.
@@ -191,7 +193,7 @@ Google kimlik doğrulama testlerinde sağlayıcının yanıtı taklit edildi. Bu
 ```text
 Name     Stmts   Miss  Cover
 TOTAL      724      7    99%
-36 passed, 1 warning in 19.51s
+36 passed, 1 warning in 28.06s
 ```
 
 Uyarı Starlette test istemcisinin HTTPX desteğiyle ilgilidir. Yerel doğrulama iletisiyle kayıt, giriş, şifre sıfırlama ve görev kaydı ayrıca test edildi.
