@@ -9,3 +9,4 @@ coverage.xml
 node_modules/
 dist/
 *.log
+pytest-cache-files-*/
