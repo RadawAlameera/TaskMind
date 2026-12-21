@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import engine
-from app.models.entities import MailToken
+from app.models.entities import AuthToken
 from app.services.links import digest
 
 prefix = "/api/auth/"
@@ -19,8 +19,8 @@ def test_verification(guest):
     assert guest.post(prefix + "login", json=data).status_code == 403
     token = guest.mail.call_args.args[-1]
     with Session(engine) as db:
-        row = db.scalar(select(MailToken))
-        assert row.digest == digest(token) and row.digest != token
+        row = db.scalar(select(AuthToken))
+        assert row.token_hash == digest(token) and row.token_hash != token
     url = prefix + "verify-email"
     assert guest.post(url, json={"token": "wrong"}).status_code == 400
     assert (

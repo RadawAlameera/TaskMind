@@ -1,10 +1,11 @@
+from datetime import UTC, datetime
+
 from fastapi import Depends
-from sqlalchemy import delete, select
-from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.database import session
-from app.models.entities import Board, MailToken, Task, User
+from app.models.entities import AuthToken, Board, Task, User
 
 
 class Store:
@@ -28,9 +29,6 @@ class Store:
         return rows[0]
 
     def delete(self, row):
-        if isinstance(row, Task):
-            for child in self.children(row.id):
-                self.db.delete(child)
         self.db.delete(row)
         self.db.commit()
 
@@ -38,25 +36,36 @@ class Store:
         return self.db.scalar(select(User).where(User.email == email))
 
     def put_token(self, user_id, purpose, digest, expires):
-        stmt = insert(MailToken).values(
-            user_id=user_id, purpose=purpose, digest=digest, expires=expires
-        )
-        self.db.execute(
-            stmt.on_conflict_do_update(
-                index_elements=["user_id", "purpose"],
-                set_={"digest": digest, "expires": expires},
+        purpose = purpose.replace("-", "_")
+        self.clear_links(user_id, purpose)
+        self.save(
+            AuthToken(
+                user_id=user_id,
+                purpose=purpose,
+                token_hash=digest,
+                expires_at=datetime.fromtimestamp(expires, UTC),
             )
         )
-        self.db.commit()
 
     def claim(self, digest, purpose, now):
-        stmt = delete(MailToken).where(
-            MailToken.digest == digest,
-            MailToken.purpose == purpose,
-            MailToken.expires > now,
+        instant = datetime.fromtimestamp(now, UTC)
+        stmt = (
+            update(AuthToken)
+            .where(
+                AuthToken.token_hash == digest,
+                AuthToken.purpose == purpose.replace("-", "_"),
+                AuthToken.used_at.is_(None),
+                AuthToken.expires_at > instant,
+            )
+            .values(used_at=instant)
         )
-        key = self.db.scalar(stmt.returning(MailToken.user_id))
+        key = self.db.scalar(stmt.returning(AuthToken.user_id))
         return self.get(User, key) if key else None
 
-    def clear_links(self, key):
-        self.db.execute(delete(MailToken).where(MailToken.user_id == key))
+    def clear_links(self, key, purpose=None):
+        stmt = update(AuthToken).where(
+            AuthToken.user_id == key, AuthToken.used_at.is_(None)
+        )
+        if purpose:
+            stmt = stmt.where(AuthToken.purpose == purpose)
+        self.db.execute(stmt.values(used_at=datetime.now(UTC)))

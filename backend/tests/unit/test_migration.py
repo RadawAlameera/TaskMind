@@ -32,4 +32,4 @@ def test_existing_user_survives():
     with Session(db) as session:
         user = session.get(User, 7)
         assert user.is_verified and user.email == "old@example.org"
-        assert user.hashed_password == "stored" and user.session_version == 0
+        assert user.hashed_password == "stored" and user.token_version == 0

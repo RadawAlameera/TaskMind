@@ -59,6 +59,6 @@ class Auth:
     def session(self, user):
         return {
             "email": user.email,
-            "access_token": security.token(user.id, user.session_version),
+            "access_token": security.token(user.id, user.token_version),
             "token_type": "bearer",
         }
