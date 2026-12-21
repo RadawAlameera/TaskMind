@@ -50,3 +50,4 @@ async def invalid(request, exc):
 
 
 app.include_router(ai.router)
+app.include_router(ai.router, prefix="/api")

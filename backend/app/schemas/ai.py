@@ -9,6 +9,10 @@ class Message(Input):
     text: str = Field(min_length=1, max_length=500)
 
 
+class ParseTask(Message):
+    list_id: int = Field(gt=0)
+
+
 class Steps(Input):
     titles: list[
         Annotated[
