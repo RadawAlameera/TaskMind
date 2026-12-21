@@ -18,3 +18,21 @@ def test_nested_patch(client):
     assert client.patch(item, json={"list_id": 999}).status_code == 404
     assert client.delete(path).status_code == 204
     assert client.get(url + "/tasks").status_code == 404
+
+
+def test_manual_subtasks(client):
+    b = client.post("/api/boards", json={"name": "B"}).json()["id"]
+    a, c = [
+        client.post(f"/api/boards/{b}/lists", json={"name": n}).json()["id"]
+        for n in ["A", "C"]
+    ]
+    path = f"/api/lists/{a}/tasks"
+    parent = client.post(path, json={"title": "Parent"}).json()["id"]
+    data = {"title": "Child", "parent_task_id": parent}
+    assert client.post(f"/api/lists/{c}/tasks", json=data).status_code == 404
+    child = client.post(path, json=data).json()
+    assert child["parent_task_id"] == parent
+    assert client.patch(f"/api/tasks/{parent}", json={"list_id": c}).is_success
+    assert len(client.get(f"/api/lists/{c}/tasks").json()) == 2
+    assert client.delete(f"/api/tasks/{parent}").is_success
+    assert not client.get(f"/api/lists/{c}/tasks").json()

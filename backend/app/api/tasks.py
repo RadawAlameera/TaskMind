@@ -7,7 +7,7 @@ router = APIRouter()
 
 
 @router.post("/lists/{key}/tasks", response_model=items.TaskView, status_code=201)
-def create_task(key: int, data: items.Item, ws: Workspace = Depends()):
+def create_task(key: int, data: items.CreateItem, ws: Workspace = Depends()):
     return ws.add_task(key, data)
 
 

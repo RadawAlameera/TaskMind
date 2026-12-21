@@ -46,7 +46,13 @@ class Workspace:
         )
 
     def add_task(self, key, data):
-        return self.store.save(Task(list_id=self.column(key).id, **data.model_dump()))
+        column = self.column(key)
+        fields = data.model_dump()
+        if fields.get("parent_task_id"):
+            parent = self.task(fields["parent_task_id"])
+            if parent.list_id != column.id or parent.parent_task_id:
+                missing()
+        return self.store.save(Task(list_id=column.id, **fields))
 
     def update(self, row, data):
         changes = data.model_dump(exclude_unset=True)

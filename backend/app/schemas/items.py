@@ -31,6 +31,10 @@ class Item(Draft):
     description: str = Field(default="", max_length=2000)
 
 
+class CreateItem(Item):
+    parent_task_id: PositiveInt | None = None
+
+
 class Edit(Item):
     list_id: PositiveInt
 
