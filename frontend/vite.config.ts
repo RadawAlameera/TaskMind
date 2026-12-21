@@ -1,2 +1,3 @@
 import {defineConfig} from "vite"
-export default defineConfig({envDir:".."})
+import tailwindcss from "@tailwindcss/vite"
+export default defineConfig({envDir:"..",plugins:[tailwindcss()]})
