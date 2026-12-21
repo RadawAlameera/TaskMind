@@ -1,3 +1,4 @@
+import { Planner } from "./Planner";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -76,6 +77,21 @@ export function Login({ enter }: { enter: () => void }) {
   }
   return (
     <main className="login">
+      <section className="story">
+        <Logo />
+        <div>
+          <h2>
+            Planın net,
+            <br />
+            <em>zihnin rahat.</em>
+          </h2>
+          <p>
+            Görevlerini tek yerde topla. Gemini ile büyük işleri küçük adımlara
+            ayır.
+          </p>
+          <Planner />
+        </div>
+      </section>
       <div className="auth">
         <Logo />
         <form
