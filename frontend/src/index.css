@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --tm-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --tm-font-display: "Fraunces", Georgia, Cambria, serif;
+  --tm-font: "Segoe UI", system-ui, sans-serif;
+  --tm-font-display: var(--tm-font);
 
   /* Notion-inspired warm archival paper & hairline neutrals */
   --tm-bg: #fbfbfa;

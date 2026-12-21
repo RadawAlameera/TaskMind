@@ -3,18 +3,12 @@ from zoneinfo import ZoneInfo
 
 from app.models.entities import Board, Task, TaskList
 
-ROOM = "/covers/office_meeting_room_1797874766968.jpg"
-DESK = "/covers/office_analytics_desk_1797874766980.jpg"
-TEAM = "/covers/office_team_workshop_1797874765910.jpg"
-STUDIO = "/covers/office_marketing_studio_1797874772647.jpg"
-
 
 def office_board(owner):
     today = datetime.now(ZoneInfo("Europe/Istanbul")).date()
     board = Board(
         name="Haftalık Ofis Operasyonu",
         owner_id=owner,
-        cover_image=ROOM,
         description="Toplantı odaları, günlük koordinasyon, bütçe ve ekip içi işleyiş planı.",
         contact_email="operasyon@example.org",
         due_date=today + timedelta(days=5),
@@ -32,7 +26,6 @@ def office_board(owner):
     urgent.tasks = [
         Task(
             title="Yönetim kurulu haftalık brifingi",
-            cover_image=ROOM,
             description="Geçen haftanın hedeflerini, geciken teslimleri ve bütçe sapmalarını özetle.",
             priority="high",
             due_date=today,
@@ -53,7 +46,6 @@ def office_board(owner):
     planned.tasks = [
         Task(
             title="Aylık gelir-gider analizi toplantısı",
-            cover_image=DESK,
             description="Ay kapanışından önce departman harcamalarını ve bütçeyi karşılaştır.",
             due_date=today + timedelta(days=2),
             due_time="14:30",
@@ -61,7 +53,7 @@ def office_board(owner):
             assignee="Kerem Öztürk",
             contact_email="kerem@example.org",
         ),
-        Task(title="Ekip atölyesinin programını hazırla", cover_image=TEAM),
+        Task(title="Ekip atölyesinin programını hazırla"),
         Task(title="Yeni çalışanlar için karşılama planı", priority="low"),
     ]
     ongoing.tasks = [
@@ -69,7 +61,6 @@ def office_board(owner):
             title="Marka sunumunu güncelle",
             location="Tasarım Stüdyosu · 4. Kat",
             assignee="Deniz Kaya",
-            cover_image=STUDIO,
             due_date=today + timedelta(days=1),
         ),
         Task(

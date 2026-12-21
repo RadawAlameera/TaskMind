@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Columns3,
   PanelsTopLeft,
-  CalendarDays,
   Search,
   Sparkles,
   SlidersHorizontal,
@@ -15,9 +14,8 @@ import {
 } from 'lucide-react';
 import type { BoardDetail, BoardList, Task, TaskFilterStatus } from '../types';
 import { filterTasks } from '../utils/taskUtils';
-import { Schedule, iso } from './Schedule';
 import { useState } from 'react';
-export type View = 'compact' | 'calendar' | 'full';
+export type View = 'compact' | 'full';
 type Props = {
   board: BoardDetail;
   view: View;
@@ -27,10 +25,8 @@ type Props = {
   removeList: (l: BoardList) => void;
   edit: (t: Task) => void;
   toggle: (t: Task) => void;
-  create: (id?: string, day?: string, time?: string) => void;
+  create: (id?: string) => void;
   openAI: () => void;
-  date: Date;
-  setDate: (d: Date) => void;
   query: string;
   search: (v: string) => void;
   status: TaskFilterStatus;
@@ -47,21 +43,17 @@ export function FocusBoard({
   toggle,
   create,
   openAI,
-  date,
-  setDate,
   query,
   search,
   status,
   filter,
 }: Props) {
   const [find, setFind] = useState(false);
-  const [span, setSpan] = useState(() => (window.innerWidth < 700 ? 1 : 5));
   const [menu, setMenu] = useState('');
   const lists = board.lists.map((l) => ({ ...l, tasks: filterTasks(l.tasks, query, status) }));
-  const colors = new Map(lists.map((l, i) => [l.id, i % 5]));
   return (
     <>
-      <div className={view === 'calendar' ? 'sr-only' : 'desk-title'}>
+      <div className="desk-title">
         <span>
           <Layers strokeWidth={2.5} />
         </span>
@@ -81,7 +73,6 @@ export function FocusBoard({
             [
               ['compact', 'Pano', Columns3],
               ['full', 'Ayrıntılar', PanelsTopLeft],
-              ['calendar', 'Takvim', CalendarDays],
             ] as const
           ).map(([v, label, Icon]) => (
             <button
@@ -124,9 +115,7 @@ export function FocusBoard({
             <Search />
           </button>
           <div className="split">
-            <button onClick={() => create(undefined, view === 'calendar' ? iso(date) : undefined)}>
-              Yeni
-            </button>
+            <button onClick={() => create()}>Yeni</button>
             <button
               aria-label="Yeni öğe seçenekleri"
               onClick={() => setMenu(menu === 'new' ? '' : 'new')}
@@ -143,10 +132,7 @@ export function FocusBoard({
                     Yeni liste
                   </button>
                   {board.lists.map((l) => (
-                    <button
-                      key={l.id}
-                      onClick={() => create(l.id, view === 'calendar' ? iso(date) : undefined)}
-                    >
+                    <button key={l.id} onClick={() => create(l.id)}>
                       <Plus />
                       {l.title}
                     </button>
@@ -198,18 +184,6 @@ export function FocusBoard({
           </button>
         </div>
       )}
-      {view === 'calendar' && (
-        <Schedule
-          tasks={lists.flatMap((l) => l.tasks)}
-          edit={edit}
-          create={(day, time) => create(undefined, day, time)}
-          colors={colors}
-          date={date}
-          setDate={setDate}
-          span={span}
-          setSpan={setSpan}
-        />
-      )}
       {view === 'compact' && (
         <div className="lanes">
           {lists.map((l, i) => (
@@ -249,10 +223,7 @@ export function FocusBoard({
                   </button>
                 </div>
               ))}
-              <button
-                className="addline"
-                onClick={() => create(l.id)}
-              >
+              <button className="addline" onClick={() => create(l.id)}>
                 <Plus />
                 Yeni görev
               </button>

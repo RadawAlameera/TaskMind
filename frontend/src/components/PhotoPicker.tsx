@@ -1,13 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Trash2, Upload } from 'lucide-react';
 
-export const OFFICE_COVER_OPTIONS = [
-  { label: 'Toplantı Odası', value: '/covers/office_meeting_room_1797874766968.jpg' },
-  { label: 'Ekip Atölyesi', value: '/covers/office_team_workshop_1797874765910.jpg' },
-  { label: 'Analiz Masası', value: '/covers/office_analytics_desk_1797874766980.jpg' },
-  { label: 'Karşılama Masası', value: '/covers/office_onboarding_kit_1797874767357.jpg' },
-  { label: 'Marka Stüdyosu', value: '/covers/office_marketing_studio_1797874772647.jpg' },
-];
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10 MB before client resize
@@ -67,7 +60,7 @@ export function PhotoPicker({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isCustomUpload = value.startsWith('data:image/') || (value && !OFFICE_COVER_OPTIONS.some((o) => o.value === value));
+  const isCustomUpload = value.startsWith('data:image/jpeg;base64,');
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -151,53 +144,6 @@ export function PhotoPicker({
         </div>
       )}
 
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => {
-            onChange('');
-            setError(null);
-          }}
-          className={`relative h-12 rounded-[8px] border overflow-hidden text-[10px] font-semibold transition-all cursor-pointer ${
-            value === ''
-              ? 'border-[var(--tm-accent)] ring-2 ring-[var(--tm-accent)]/30 text-[var(--tm-accent-active)] bg-[var(--tm-accent-soft)]'
-              : 'border-[var(--tm-border)] hover:border-[var(--tm-border-strong)] text-[var(--tm-text-muted)] bg-[var(--tm-bg)]'
-          }`}
-          aria-pressed={value === ''}
-        >
-          Yok
-        </button>
-        {OFFICE_COVER_OPTIONS.map((opt) => {
-          const selected = value === opt.value;
-          return (
-            <button
-              key={opt.label}
-              type="button"
-              disabled={disabled}
-              onClick={() => {
-                onChange(opt.value);
-                setError(null);
-              }}
-              className={`relative h-12 rounded-[8px] border overflow-hidden transition-all cursor-pointer ${
-                selected
-                  ? 'border-[var(--tm-accent)] ring-2 ring-[var(--tm-accent)]/30'
-                  : 'border-[var(--tm-border)] hover:border-[var(--tm-border-strong)]'
-              }`}
-              aria-pressed={selected}
-              aria-label={opt.label}
-              title={opt.label}
-            >
-              <img
-                src={opt.value}
-                alt={opt.label}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </button>
-          );
-        })}
-      </div>
 
       {error && <p className="text-xs font-medium text-[var(--tm-high-text)]">{error}</p>}
     </div>

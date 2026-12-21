@@ -54,7 +54,7 @@ export function BoardModal({
       setDueDate(getTodayIsoLocal());
       setDueTime(getDefaultTimeRounded());
       setContactEmail('');
-      setCoverImage('/covers/office_meeting_room_1797874766968.jpg');
+      setCoverImage('');
     }
     setError(null);
   }, [open,mode,initialData?.title,initialData?.description,initialData?.dueDate,initialData?.dueTime,initialData?.contactEmail,initialData?.coverImage]);

@@ -24,8 +24,6 @@ interface TaskModalProps {
   lists: BoardList[];
   defaultListId: string;
   defaultEmail?: string;
-  day?: string;
-  time?: string;
   task?: Task | null;
   submitting?: boolean;
   onSubmit: (payload: TaskFormPayload) => Promise<void>;
@@ -38,8 +36,6 @@ export function TaskModal({
   lists,
   defaultListId,
   defaultEmail = '',
-  day,
-  time,
   task,
   submitting = false,
   onSubmit,
@@ -77,8 +73,8 @@ export function TaskModal({
       setTitle('');
       setDescription('');
       setPriority('medium');
-      setDueDate(day ?? getTodayIsoLocal());
-      setDueTime(time ?? getDefaultTimeRounded());
+      setDueDate(getTodayIsoLocal());
+      setDueTime(getDefaultTimeRounded());
       setLocation('');
       setAssignee('');
       setContactEmail('');
@@ -88,7 +84,7 @@ export function TaskModal({
     }
     setNewSubtaskTitle('');
     setError(null);
-  }, [open, mode, task, defaultListId, lists, day, time]);
+  }, [open, mode, task, defaultListId, lists]);
 
   useEffect(() => {
     if (!open) return;
