@@ -5,7 +5,7 @@
     sans-serif;
   color: #292927;
   background: white;
-  --tm-font-display: inherit;
+  --tm-font-display: var(--tm-font);
   --tm-accent: #2383e2;
   --tm-ink-primary: #257ed5;
   --tm-surface-hover: #eaeae8;
@@ -306,7 +306,7 @@
   align-items: start;
   gap: 14px;
   overflow: auto;
-  min-height: 280px;
+  flex: none;
   padding-bottom: 16px;
   scrollbar-width: thin;
 }
@@ -319,6 +319,8 @@
   min-width: 0;
 }
 .lanehead {
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto 1fr;
   gap: 7px;
   color: var(--ink);
   margin-bottom: 10px;
@@ -328,9 +330,9 @@
   background: var(--tag);
   border-radius: 20px;
   padding: 2px 9px 3px 7px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  line-height: 1.5;
   font-weight: 500;
 }
 .lanehead h2:before {
@@ -343,6 +345,7 @@
   margin-right: 6px;
 }
 .lane-tools {
+  min-width: 44px;
   margin-left: auto;
   opacity: 0;
 }
@@ -439,9 +442,6 @@
 }
 .expanded > div {
   flex-shrink: 0;
-}
-.expanded > .tm-kanban-scroll {
-  min-height: 410px;
 }
 
 @media (min-width: 1024px) {

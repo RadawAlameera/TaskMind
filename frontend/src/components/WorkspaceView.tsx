@@ -799,8 +799,8 @@ export function WorkspaceView({
                       </span>
                     </div>{' '}
                     {/* Kanban Lists Area */}
-                    <div className="lg:flex-1 lg:min-h-0 overflow-x-auto lg:overflow-y-hidden tm-kanban-scroll pb-4 lg:pb-2">
-                      <div className="flex items-start gap-3.5 lg:h-full">
+                    <div className="overflow-x-auto shrink-0 tm-kanban-scroll pb-4 lg:pb-2">
+                      <div className="flex items-start gap-3.5">
                         {boardDetail.lists.map((list, idx) => {
                           const visibleTasks = filterTasks(list.tasks, searchQuery, statusFilter);
                           const laneIdx = idx % 5;
@@ -809,7 +809,7 @@ export function WorkspaceView({
                           return (
                             <section
                               key={list.id}
-                              className={`tm-lane-${laneIdx} w-[294px] sm:w-[308px] shrink-0 lg:max-h-full flex flex-col rounded-[12px] overflow-hidden`}
+                              className={`tm-lane-${laneIdx} w-[294px] sm:w-[308px] shrink-0 flex flex-col rounded-[12px] overflow-hidden`}
                               aria-label={`Liste: ${list.title}`}
                             >
                               {/* Optional List Cover Photo */}
@@ -828,7 +828,7 @@ export function WorkspaceView({
                               <div className="px-3.5 pt-3 pb-2 shrink-0 space-y-1.5">
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <h2 className="text-[13.5px] font-bold text-[var(--tm-text)] truncate">
+                                    <h2 className="text-[13.5px] font-bold text-[var(--tm-text)] break-words min-w-0">
                                       {list.title}
                                     </h2>
                                     <span
@@ -890,7 +890,7 @@ export function WorkspaceView({
                               </div>
 
                               {/* Task Cards */}
-                              <div className="lg:flex-1 lg:overflow-y-auto px-3 pb-2 space-y-2.5 tm-kanban-scroll">
+                              <div className="px-3 pb-2 space-y-2.5 tm-kanban-scroll">
                                 {visibleTasks.length === 0 ? (
                                   <p className="py-6 px-3 text-center text-xs text-[var(--tm-text-muted)] border border-dashed border-[var(--tm-border-strong)] rounded-[10px]">
                                     {list.tasks.length === 0
