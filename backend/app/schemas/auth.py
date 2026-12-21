@@ -1,8 +1,15 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
-class Credentials(BaseModel):
+class Address(BaseModel):
     email: EmailStr
+
+
+class Link(BaseModel):
+    token: str = Field(min_length=1, max_length=128)
+
+
+class Password(BaseModel):
     password: str = Field(min_length=8, max_length=72)
 
     @field_validator("password")
@@ -11,3 +18,11 @@ class Credentials(BaseModel):
         if len(value.encode()) > 72:
             raise ValueError("Parola çok uzun.")
         return value
+
+
+class Credentials(Address, Password):
+    pass
+
+
+class Reset(Link, Password):
+    pass

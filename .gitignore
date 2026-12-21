@@ -11,3 +11,4 @@ dist/
 *.log
 pytest-cache-files-*/
 !.coveragerc
+.mailbox/

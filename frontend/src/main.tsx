@@ -33,7 +33,9 @@ const levels: Record<string, string> = {
 };
 
 function App() {
-  const [active, setActive] = useState(!!sessionStorage.getItem("token"));
+  const [active, setActive] = useState(
+    location.pathname === "/" && !!sessionStorage.getItem("token"),
+  );
   const [boards, setBoards] = useState<Board[]>([]),
     [board, setBoard] = useState<Detail>();
   const [dialog, open] = useState<Dialog>(),

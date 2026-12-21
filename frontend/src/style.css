@@ -458,3 +458,27 @@ input[type="checkbox"] {
     flex-basis: 100%;
   }
 }
+a {
+  color: var(--purple);
+  text-decoration: none;
+  font-weight: 600;
+}
+a:hover {
+  text-decoration: underline;
+}
+a.primary {
+  display: flex;
+  justify-content: center;
+}
+.forgot,
+.resend {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.forgot {
+  text-align: right;
+}
+footer:empty {
+  display: none;
+}
