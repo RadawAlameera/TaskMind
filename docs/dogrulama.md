@@ -16,7 +16,7 @@ Güncellemeden önceki SQLite yedeğindeki kullanıcı, pano, liste ve görev ka
 
 ## Ders sürümünün doğrulaması
 
-- Python 3.12, pytest ve pytest-cov ile `36 passed, 1 warning in 19.84s` sonucu alındı. Uygulama kapsamı %99. Toplam 724 ifadeden 7 tanesi çalışmadı.
+- Python 3.12, pytest ve pytest-cov ile `36 passed, 1 warning in 19.51s` sonucu alındı. Uygulama kapsamı %99. Toplam 724 ifadeden 7 tanesi çalışmadı.
 - Ruff, beş Node testi, TypeScript ve Vite üretim derlemesi geçti.
 - Çalışan API üzerinde deneme kullanıcısı doğrulamadan önce giriş yaptı. Pano isteği 403 döndü. Yerel geliştirme postasındaki bağlantı için API ilk kullanımda 200, ikinci kullanımda 400 döndü.
 - Şifre değişiminden sonra önceki JWT reddedildi. Yeni şifreyle açılan oturumda görev tekrar okundu. SQLite dosyasında oluşturulan kayıt bulundu. Bütünlük ve yabancı anahtar denetimlerinde hata çıkmadı.

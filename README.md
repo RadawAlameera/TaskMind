@@ -1,6 +1,25 @@
-# TaskMind
+# TaskMind - Yapay Zeka Destekli Görev Yöneticisi
 
-TaskMind, ders ve proje işlerini panolar, listeler ve görevler halinde düzenleyen bir web uygulamasıdır. Kullanıcı hesabına giriş yaptıktan sonra panolarını seçebilir, görevleri taşıyabilir, öncelik ve tarih belirleyebilir. Gemini, serbest metinden görev çıkarır ve büyük görevleri adımlara ayırır.
+## Proje Hakkında
+
+TaskMind, işleri panolar, listeler ve görevler üzerinden düzenleyen bir web uygulamasıdır. İskenderun Teknik Üniversitesi **Yapay Zeka Destekli Yazılım Geliştirme** dersi için dönem projesi olarak geliştirildi.
+
+## Projenin Amacı
+
+Görev eklerken başlık, tarih ve önceliği tek tek doldurma ihtiyacını azaltmak. Örneğin “Cuma’ya kadar sunumu hazırla, acil” cümlesinden Gemini bir başlık, bitiş tarihi ve öncelik çıkarır. Kullanıcı isterse büyük bir görevi alt görevlere bölebilir. Gemini yapılandırılmadığında görevler form üzerinden eklenebilir.
+
+## Kullanılan Teknolojiler
+
+| Katman | Teknoloji |
+|---|---|
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2.x, Pydantic v2 |
+| Veritabanı | SQLite |
+| Kimlik doğrulama | JWT, bcrypt |
+| Yapay zeka | Google Gemini API (`google-genai`) |
+| Frontend | React, TypeScript, Vite |
+| Test | pytest, pytest-cov, httpx |
+| Kalite ve CI | GitHub Actions, SonarCloud iş akışı, Ruff, pip-audit |
+| Dağıtım | Docker, docker-compose |
 
 ## Kullanılan diller ve kod dağılımı
 
@@ -14,7 +33,19 @@ TaskMind, ders ve proje işlerini panolar, listeler ve görevler halinde düzenl
 | HTML | Web uygulamasının giriş sayfası | 782 | **%0,3** |
 | Dockerfile | Frontend ve backend imajlarının oluşturulması | 486 | **%0,2** |
 
+## Özellikler
+
+- **Pano ve Ayrıntılar** görünümlerinde listeler oluşturma, görev ekleme, düzenleme, taşıma, tamamlama ve silme
+- Görevleri başlığa, sorumlu kişiye veya konuma göre arama ve tamamlanma durumuna göre filtreleme
+- Öncelik, tarih ve saat belirleme, yaklaşan işleri ve geciken görevleri görme
+- Gemini yapılandırıldığında doğal dilden görev ekleme ve bir görev için 3–6 alt görev oluşturma
+- Kayıt, e-posta doğrulama, giriş, şifre sıfırlama ve JWT ile korunan kullanıcıya özel panolar
+
+**Hızlı deneme** için doğrulanmış hesapla giriş yapıp **Ofis şablonunu kullan** seçeneğine tıkla. Bu işlem dört liste ve 11 örnek görevle ayrı bir pano oluşturur. Mevcut panolar korunur.
+
 ## Mimari
+
+İstekler **router → service → repository** sırasıyla işlenir. FastAPI bağımlılıkları `Depends` ile sağlar.
 
 ```mermaid
 flowchart LR
@@ -31,24 +62,18 @@ flowchart LR
   E --> M[SMTP veya yerel posta kutusu]
 ```
 
-- `backend/app/api` HTTP yollarını, istek ve yanıt tiplerini tanımlar. FastAPI `Depends` her istek için oturumu ve servisleri sağlar.
-- `services/workspace.py` görevden listeye, listeden panoya giderek sahipliği denetler. Aynı kontrol okuma, değiştirme ve silme için kullanılır. Görev başka listeye taşındığında alt görevleri de taşınır.
-- `repositories/store.py` ORM sorgularını ve kaydetme işlemlerini toplar. SQLite tek dosyalı olduğu için sınıf demosunda ayrı bir veritabanı sunucusu gerektirmez. Tablolar başlangıçta oluşturulur. Eski kullanıcı tablosunu başlangıçta `repositories/migrate.py` günceller.
-- `models` kalıcı alanları, `schemas` Pydantic v2 ile kabul edilen verileri tanımlar. User → Board → TaskList → Task zincirinde bir görev en fazla bir düzey alt görev taşır. Alt görev aynı tabloda `parent_task_id` ile ana göreve bağlanır.
-- ZIP’teki React ve TypeScript arayüzü Vite ile derlenir. Tailwind ve CSS tasarımı korunur. `frontend/src/api/client.ts` ekranların kullandığı title, completed ve dueDate alanlarını API’nin name, status ve due_date alanlarına uyarlar.
-- [API sözleşmesi](docs/PROJE.md) ofis alanlarını da tanımlar. Panolar, listeler ve görevler FastAPI üzerinden SQLite’a kaydedilir. AI Asistan seçilen listeye doğal dilden görev ekler.
+| Katman | Sorumluluk |
+|---|---|
+| `api/` (router) | HTTP isteğini alır, şemayla doğrular, cevabı döndürür. İş mantığı içermez. |
+| `services/` | İş kuralları, yetki kontrolü, yapay zeka çağrılarının yönetimi |
+| `repositories/` | Veritabanı erişimi, SQLAlchemy sorguları |
+| `models/` ve `schemas/` | Tablo modelleri ve Pydantic girdi/çıktı şemaları |
+| `ai/` | Gemini istemcisi ve prompt şablonları |
+| `core/` | Ayarlar, güvenlik (JWT, hash), bağımlılıklar |
 
-## Pano görünümleri
+**Neden bu mimari?** Bir görev güncellendiğinde API, isteğin biçimini doğrular. Servis, kullanıcının görevin bağlı olduğu panoya erişimini kontrol eder. Repository, değişikliği SQLite’a kaydeder. Bu ayrım sayesinde sahiplik kontrollerini ve Gemini yanıtlarını ayrı ayrı test edebiliriz.
 
-**Pano** sekmesinde başlığa tıklayarak görevi düzenle. Kartın sağındaki onay düğmesi tamamlanma durumunu değiştirir. **Ayrıntılar** sekmesi kapakları, notları ve alt görevleri gösterir. Görevlerin tarih ve saatleri kartlarda görünür. Yaklaşan üç açık görev kenar çubuğunda listelenir.
-
-## Ofis panosunu deneme
-
-Giriş yaptıktan sonra **Ofis şablonunu kullan** seçeneğine tıkla. Her tıklama dört liste ve 11 örnek görev içeren ayrı bir pano oluşturur. Mevcut panolar korunur. Tarihler oluşturma gününe göre ayarlanır. Görev Ekle penceresinde oda, sorumlu kişi, iletişim adresi ve saat girebilir, kendi fotoğrafını yükleyebilirsin. İletişim alanı otomatik e-posta göndermez.
-
-Arayüz yazı tiplerini sistemden alır. Fotoğraflar tarayıcıda sıkıştırılarak ilgili kayıtta saklanır. Google ile giriş yalnızca kimlik doğrulaması için kullanılır. Uygulama posta kutusuna erişim istemez.
-
-## Kurulum
+## Kurulum ve Çalıştırma
 
 Python 3.12 ve Node.js 24 ile aşağıdaki PowerShell komutlarını proje kökünde çalıştır. Yeni bir kopyada önce yerel ayar dosyasını oluştur. Bu komut mevcut dosyanın üzerine yazmaz.
 
@@ -58,7 +83,7 @@ if (!(Test-Path .env)) {
 }
 ```
 
-Docker kullanırken Python kurulu değilse `.env.example` dosyasını `.env` adıyla kopyala ve JWT_SECRET için parola yöneticisiyle en az 32 karakterlik rastgele bir değer üret. Gemini ayarları aşağıda açıklanmıştır.
+Docker kullanırken Python kurulu değilse `.env.example` dosyasını `.env` adıyla kopyala ve JWT_SECRET için parola yöneticisiyle en az 32 karakterlik rastgele bir değer üret. Gemini için `GEMINI_API_KEY` ve `GEMINI_MODEL` değerlerini sunucuda tanımla. Bu ayarlar eksikse yapay zekâ istekleri HTTP 503 döndürür.
 
 ### Ortam değişkenleri
 
@@ -84,7 +109,7 @@ Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Bu bilgisayarda hazır gelen sanal ortamı kullanıyorsan ilk iki satırı atla. İkinci terminalde proje kökünden arayüzü çalıştır.
+İkinci terminalde proje kökünden arayüzü çalıştır.
 
 ```powershell
 Set-Location frontend
@@ -102,7 +127,14 @@ Yerel sunucuları kapat ve proje kökünde çalıştır.
 docker compose up --build
 ```
 
-Nginx arayüzü 5173, Uvicorn API’yi 8000 portunda sunar. SQLite dosyası `storage` biriminde saklanır. Bu birim yerel çalışma dosyasından ayrıdır. `docker compose down` ile durdurabilirsin. Ortam değişikliklerinden sonra `docker compose up -d --force-recreate` kullan.
+[Compose yapılandırması](docker-compose.yml) iki servisi de yalnızca yerel bilgisayara açar.
+
+| Servis | Bilgisayar → konteyner | Adres |
+|---|---|---|
+| React ve Nginx | `127.0.0.1:5173 → 80` | [Arayüz](http://localhost:5173) |
+| FastAPI ve Uvicorn | `127.0.0.1:8000 → 8000` | [API belgeleri](http://localhost:8000/docs) |
+
+SQLite dosyası `storage` biriminde saklanır. Bu birim, elle çalıştırmada kullanılan `taskmind.db` dosyasından ayrıdır. Servisleri durdurmak için `docker compose down` kullan. Vite ayarları derleme sırasında okunduğundan değiştirdiğinde `docker compose up --build` komutunu tekrar çalıştır.
 
 ## Hesap ve e-posta kurulumu
 
@@ -124,7 +156,9 @@ Proje kökündeki `.env.example` alanlarını `.env` dosyana aktar. Gerçek paro
 3. FRONTEND_URL e-postadaki bağlantıların kök adresidir. CORS_ORIGIN tarayıcıya izin verilen CORS kaynağıdır. Yerelde ikisini de `http://localhost:5173` olarak ayarla.
 4. API’yi yeniden başlatıp kendi adresinle dene. Posta arka planda gönderilir. Başarılı HTTP yanıtı teslim garantisi vermez. Sağlayıcının kayıtlarını ve sunucudaki genel hata uyarısını kontrol et.
 
-### Google ile devam et
+### İsteğe bağlı Google yapılandırması
+
+Google kimlik doğrulama testlerinde sağlayıcının yanıtı taklit edildi. Bu sürüm canlı bir Google hesabıyla doğrulanmadı.
 
 1. [Google Cloud Console](https://console.cloud.google.com/) içinde proje seç. Google Auth Platform altında uygulama bilgilerini ve hedef kitleyi ayarla. Test modunda kullanacağın hesapları ekle.
 2. Clients bölümünden **Web application** türünde OAuth istemcisi oluştur.
@@ -132,7 +166,7 @@ Proje kökündeki `.env.example` alanlarını `.env` dosyana aktar. Gerçek paro
 4. Aynı istemci kimliğini GOOGLE_CLIENT_ID ve VITE_GOOGLE_CLIENT_ID alanlarına yaz. VITE_ değerleri tarayıcıya gider. İstemci sırrı girme.
 5. Her iki süreci yeniden başlat. Docker için `docker compose up --build` çalıştır. Frontend kimliği boşsa Google betiği ve düğmesi yüklenmez. Ayarladıktan sonra kayıt ve giriş sayfalarında [resmî düğmeyi](https://developers.google.com/identity/gsi/web/guides/display-button) dene.
 
-### API ve güvenlik
+### API ve oturum akışı
 
 [Bağlayıcı sözleşme](docs/PROJE.md) istek gövdelerini ve tüm yöntemleri listeler. Kayıt, giriş ve e-posta işlemleri `/api/auth` altındadır. Girişten dönen JWT, Authorization başlığında Bearer olarak iletilir. İstemci adı e-posta adresinin @ öncesindeki bölümünden türetilir.
 
@@ -145,9 +179,22 @@ Proje kökündeki `.env.example` alanlarını `.env` dosyana aktar. Gerçek paro
 - [Google kimlik doğrulaması](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) sunucuda google-auth ile yapılır. İmza, süre, issuer, audience ve email_verified denetlenir. E-posta eşleşirse hesaplar bağlanır. Farklı google_sub kabul edilmez. Önceden doğrulanmış yerel şifre korunur. Başkası tarafından oluşturulmuş olabileceği için doğrulanmamış kaydın şifresi kaldırılır ve token_version artırılarak o hesaba ait tüm eski oturumlar kapatılır.
 - Sadece Google ile açılan hesapta şifre yoktur. Şifreli giriş genel hata döndürür. Şifre sıfırlama ile yerel şifre oluşturulabilir. Gmail ve Workspace dışındaki adreslerin sahipliği zamanla değişebilir. Hassas canlı sistemlerde otomatik eşleştirme öncesinde mevcut hesap sahibinden ayrıca onay al.
 
-## Test ve kalite
+## Testler
 
-Son yerel çalıştırmada 36 backend testi geçti, bir uyarı alındı ve uygulama kapsamı %99 ölçüldü. Beş frontend testi, TypeScript kontrolü ve üretim derlemesi geçti.
+| Kontrol | Yerel sonuç |
+|---|---|
+| Backend · pytest | **36 test geçti**, 1 uyarı |
+| Python uygulama kapsamı · pytest-cov | **%99** · 724 ifadenin 7’si çalışmadı |
+| Frontend · Node.js | **5 test geçti** |
+| Ruff, TypeScript ve Vite | Başarılı |
+
+```text
+Name     Stmts   Miss  Cover
+TOTAL      724      7    99%
+36 passed, 1 warning in 19.51s
+```
+
+Uyarı Starlette test istemcisinin HTTPX desteğiyle ilgilidir. Yerel doğrulama iletisiyle kayıt, giriş, şifre sıfırlama ve görev kaydı ayrıca test edildi.
 
 [Doğrulama notları](docs/dogrulama.md) · [Sunum planı](docs/sunum.md)
 
@@ -166,20 +213,15 @@ npm run build
 
 pytest ve HTTPX TestClient, her test için bellekte SQLite kullanır. Birim testleri geçersiz başlık, tarih ve önceliği denetler. Entegrasyon testleri kayıt, JWT, sahiplik, CRUD, Gemini yanıtı ve kota davranışını sınar. Frontend kontrolü Node testlerini ve TypeScript denetimini çalıştırır. Kapsam yüzdesi yalnızca Python uygulamasına aittir.
 
-## Yapay zekâ kullanımı
+## Yapay Zeka Kullanımı
 
-### Geliştirme aracı
+### 1. Geliştirme aracı olarak
 
-Bu çalışmada OpenAI Codex gereksinimleri aşamalara ayırdı, kodu ve testleri yazdı, terminalde testleri çalıştırdı ve tarayıcıda kayıt ile görev akışını denedi. Claude Code kullanılmadı. Sunuma hazırlanırken bir isteği tarayıcıdan başlayarak router, servis ve repository boyunca izlemek faydalıdır.
+Proje fikrini ve ders gereksinimlerini planlarken Claude’dan yararlanıldı. OpenAI Codex ile backend, frontend, testler ve CI yapılandırması geliştirildi. Üretilen kod yerel testler, tarayıcı denemeleri ve GitHub Actions ile kontrol edildi.
 
-### Ürün içi Gemini
+### 2. Ürünün içinde
 
-Proje kökündeki `.env` dosyasında GEMINI_API_KEY ve hesabında erişebildiğin GEMINI_MODEL değerlerini ayarla, ardından API sürecini yeniden başlat. pydantic-settings başlangıçta bu değerleri okur. Anahtar olmadan manuel görev işlemleri çalışır.
-
-1. Bir pano ve liste oluştur. Üst kutuya “Cuma’ya kadar sunumu hazırla, acil” yaz, hedef listeyi seç ve **Gemini ile ekle** düğmesine bas. `POST /api/ai/parse-task` Europe/Istanbul tarihini kullanarak başlık, tarih ve öncelik ister. Tarih belirtilmezse boş kalabilir.
-2. **Gemini ile alt görev öner** düğmesi `POST /api/ai/tasks/{id}/subtasks` üzerinden başlık ve açıklamanın ilk 500 karakterini Google’a gönderir. Üç ila altı adım tek işlemde kaydedilir. Mevcut alt görevler varken yeniden bölme engellenir.
-
-Gemini’ye göndereceğin metinde hassas bilgi kullanma. Model tarih veya önceliği yanlış yorumlarsa düzenleme simgesinden düzenle. Testler gerçek Gemini çağrısı yapmaz.
+Google Gemini, görev metnini yapılandırılmış alanlara dönüştürür ve alt görevler üretir. `backend/app/ai/gemini.py` göreli tarihleri yorumlayabilmesi için modele İstanbul tarihini iletir. Kullanıcı metni en fazla 500 karakter olabilir. Sistem talimatı ve kullanıcı verisi ayrı gönderilir. Pydantic, model yanıtını veritabanına yazılmadan önce doğrular. Uygulama model çıktısını kod olarak çalıştırmaz.
 
 ## Güvenlik ve sınırlamalar
 
@@ -189,18 +231,36 @@ Gemini’ye göndereceğin metinde hassas bilgi kullanma. Model tarih veya önce
 - İki AI işlemi kullanıcı başına 60 saniyede 10 istek sınırını paylaşır. Sayaç sunucu belleğindedir, yeniden başlatınca sıfırlanır. Çoklu süreç için paylaşılan sayaç gerekir.
 - `.env`, SQLite ve bağımlılık klasörlerini paylaşma. Kaynak teslimi için `git archive --format=zip HEAD -o ../TaskMind.zip` kullan.
 
-## SonarCloud ve GitHub Actions
+## Kod Kalitesi
 
-CI iş akışı Ruff, pytest-cov, pip-audit, frontend kontrolü ve derleme ile Docker imajlarının derlenmesini içerir. SonarCloud’a depoyu bağla. GitHub Settings → Secrets and variables → Actions altında SONAR_TOKEN değerini secret, SONAR_PROJECT_KEY ve SONAR_ORGANIZATION değerlerini repository variable olarak ekle. İki değişken tanımlanmadan analiz işi atlanır. CI tabanlı analiz için SonarCloud otomatik analizini kapat.
+[TaskMind CI](https://github.com/aimniv/TaskMind/actions/workflows/ci.yml) iş akışı Ruff, pytest-cov, pip-audit, frontend kontrolü ve derleme ile Docker imajlarının derlenmesini içerir. SonarCloud’a depoyu bağla. GitHub Settings → Secrets and variables → Actions altında SONAR_TOKEN değerini secret, SONAR_PROJECT_KEY ve SONAR_ORGANIZATION değerlerini repository variable olarak ekle. İki değişken tanımlanmadan analiz işi atlanır. CI tabanlı analiz için SonarCloud otomatik analizini kapat.
 
-**Rapor durumu** — Bu teslimde doğrulanmış SonarCloud raporu bulunmuyor. Analiz tamamlandığında proje bağlantısı, kalite kapısı sonucu, dereceler ve ekran görüntüsü bu bölüme eklenecek.
+[GitHub Actions çalışmasında](https://github.com/aimniv/TaskMind/actions/runs/50906817220) backend, frontend ve Docker kontrolleri geçti. [SonarCloud analizi](https://github.com/aimniv/TaskMind/actions/runs/50906817514) yapılandırma eksikliği nedeniyle atlandı. Doğrulanmış bir kalite kapısı sonucu veya harf notu bulunmuyor.
 
-## Karşılaşılan zorluklar
+## Karşılaşılan Zorluklar ve Çözümler
 
-- ZIP arayüzü çerez tabanlı oturum ve farklı JSON alanları bekliyordu. API istemcisi girişten sonra JWT ile profili alıyor ve kayıtları ekran tiplerine dönüştürüyor.
-- Geliştirme postası düz metin ve HTML içerdiği için konsol önizlemesi yalnızca düz metin bölümünü okur.
+| Zorluk | Çözüm |
+|---|---|
+| React arayüzü ve FastAPI farklı alan adları bekliyordu. | `frontend/src/api/client.ts` içinde `completed` ve `status` gibi alanların dönüşümü tek yerde toplandı. |
+| SMTP ayarlanmadan kayıt olan kullanıcı doğrulama iletisini gelen kutusunda bulamadı. | Geliştirme ortamında bağlantı içeren ileti yerel `.mailbox` dizinine yazıldı. Tek kullanımlık bağlantı gerçek API ile sınandı. |
+| Uzun listelerde alt kartlara erişmek zorlaştı ve başlık simgeleri çakıştı. | Başlık, sayaç ve işlem düğmeleri ayrı sütunlara yerleştirildi. İç içe dikey kaydırma kaldırıldı ve 18 kartlı bir liste denendi. |
+| Önceki SQLite şemasındaki kullanıcıların hesaplarını korumak gerekiyordu. | Taşıma sırasında kimlikler ve ilişkiler korundu. Doğrulama alanı bulunmayan eski hesaplar doğrulanmış olarak aktarıldı. |
 
-- Windows geçici klasör izinleri dosya tabanlı testi engelledi. Test bağlantısı StaticPool ile iş parçacıkları arasında paylaşılınca bellekteki SQLite tabloları TestClient içinden de erişilebilir oldu.
-- Aynı adlı iki test modülü pytest toplamasında çakıştı. Şema testlerinin adı `test_validation.py` olarak değiştirildi.
-- Bir görevin başka panoya taşınması sahiplik sınırını aşabilirdi. Servis kaynak ve hedef listelerin aynı panoya ait olduğunu doğrular.
-- GitHub CLI oturumu ve uzak depo bulunmadığından aşamalar yerel dallarda birleştirildi. Uzak CI ve SonarCloud sonuçları henüz doğrulanmadı.
+## Geliştirme Süreci
+
+Özellikler ayrı dallarda geliştirildi. İlk birleştirmeler yerel Git geçmişinde yapıldı. [GitHub PR kayıtları](https://github.com/aimniv/TaskMind/pulls?q=is%3Apr) ve [commit geçmişi](https://github.com/aimniv/TaskMind/commits/main/) ayrı ayrı incelenebilir.
+
+## Proje Durumu
+
+Pano, liste, görev ve yerel e-posta akışları çalıştırıldı. Canlı Google girişi, SMTP teslimi ve Gemini üretimi için servis bilgileri gerekiyor. SonarCloud sonucu henüz doğrulanmadı.
+
+## Geliştirilebilecek Alanlar
+
+1. Görevlerin sürükle-bırak ile taşınması
+2. Pano paylaşımı ve ekip çalışması
+3. Hatırlatma bildirimleri
+4. Veritabanının PostgreSQL'e taşınması
+
+## Geliştirici
+
+Aymen Ibrahim Hammood Hammood, İskenderun Teknik Üniversitesi, Bilgisayar Mühendisliği
