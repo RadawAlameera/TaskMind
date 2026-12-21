@@ -12,4 +12,5 @@ pytest>=8,<10
 pytest-cov>=6,<9
 ruff
 pip-audit
+tzdata
 google-auth[requests]>=2.38,<3
