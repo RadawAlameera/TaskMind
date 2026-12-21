@@ -8,12 +8,14 @@ import {
   Trash2,
   Sparkles,
   X,
-  CalendarDays,
+  Menu,
+  LoaderCircle,
   Columns3,
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
 import { api, type Task, type Board, type Column } from "./api";
+import { Due } from "./Due";
 import { Login, Logo } from "./Login";
 
 type Detail = Board & { lists: Column[] };
@@ -33,6 +35,8 @@ const levels: Record<string, string> = {
 };
 
 function App() {
+  const [menu, setMenu] = useState(false);
+  const [thinking, setThinking] = useState(false);
   const [active, setActive] = useState(
     location.pathname === "/" && !!sessionStorage.getItem("token"),
   );
@@ -52,6 +56,7 @@ function App() {
       );
     } finally {
       setBusy(false);
+      setThinking(false);
     }
   }
   async function refresh(id?: number) {
@@ -65,6 +70,7 @@ function App() {
   }, [active]);
   if (!active) return <Login enter={() => setActive(true)} />;
   function save(path: string, method: string, data?: unknown) {
+    if (path.startsWith("/ai/")) setThinking(true);
     void run(async () => {
       const result = await api<Board>(path, method, data);
       open(undefined);
@@ -105,7 +111,13 @@ function App() {
   function taskRow(t: Task, children: Task[] = []): React.ReactNode {
     const path = "/tasks/" + t.id;
     return (
-      <article key={t.id} className={t.parent_task_id ? "child" : ""}>
+      <article
+        key={t.id}
+        className={
+          (t.parent_task_id ? "child " : "") +
+          (t.status === "done" ? "completed" : "")
+        }
+      >
         <div className="row">
           <input
             type="checkbox"
@@ -122,7 +134,7 @@ function App() {
             {t.title}
           </button>
           <button
-            aria-label="Görevi sil"
+            aria-label={t.title + " görevini sil"}
             onClick={() => open({ title: t.title, path, remove: true })}
           >
             <Trash2 />
@@ -134,10 +146,7 @@ function App() {
             <div className="row meta">
               <span className={t.priority}>{levels[t.priority]}</span>
               {t.due_date && (
-                <>
-                  <CalendarDays />
-                  {new Date(t.due_date + "T12:00").toLocaleDateString("tr-TR")}
-                </>
+                <Due date={t.due_date} done={t.status === "done"} />
               )}
             </div>
             {children.length ? (
@@ -157,9 +166,38 @@ function App() {
     );
   }
   const t = dialog?.task;
+  const toast = error && (
+    <div className="toast" role="alert">
+      {error}
+      <button
+        type="button"
+        aria-label="Uyarıyı kapat"
+        onClick={() => setError("")}
+      >
+        <X />
+      </button>
+    </div>
+  );
+  const addList = () =>
+    board &&
+    open({
+      title: "Yeni liste",
+      path: "/boards/" + board.id + "/lists",
+      position: board.lists.length,
+    });
   return (
     <div className="workspace" aria-busy={busy}>
-      <aside>
+      <div className="mobile">
+        <Logo />
+        <button
+          aria-expanded={menu}
+          aria-label="Pano menüsü"
+          onClick={() => setMenu(!menu)}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+      </div>
+      <aside className={menu ? "visible" : ""}>
         <Logo />
         <div className="row">
           <strong className="grow">Panolarım</strong>
@@ -175,7 +213,10 @@ function App() {
             <button
               className={board?.id === b.id ? "selected" : ""}
               key={b.id}
-              onClick={() => run(() => refresh(b.id))}
+              onClick={() => {
+                setMenu(false);
+                run(() => refresh(b.id));
+              }}
             >
               <PanelsTopLeft />
               {b.name}
@@ -185,6 +226,7 @@ function App() {
         <div className="row account">
           <span className="grow">{sessionStorage.getItem("email")}</span>
           <button
+            aria-label="Çıkış yap"
             title="Çıkış yap"
             onClick={() => {
               sessionStorage.clear();
@@ -202,16 +244,7 @@ function App() {
               <h1>{board.name}</h1>
               {actions("/boards/" + board.id, board)}
               <div className="grow" />
-              <button
-                className="primary"
-                onClick={() =>
-                  open({
-                    title: "Yeni liste",
-                    path: "/boards/" + board.id + "/lists",
-                    position: board.lists.length,
-                  })
-                }
-              >
+              <button className="primary" onClick={addList}>
                 <Plus />
                 Liste ekle
               </button>
@@ -223,6 +256,7 @@ function App() {
                   key={board.id}
                   onSubmit={(e) => {
                     e.preventDefault();
+                    setThinking(true);
                     const form = e.currentTarget;
                     const data = new FormData(form);
                     run(async () => {
@@ -252,15 +286,34 @@ function App() {
                       </option>
                     ))}
                   </select>
-                  <button className="ai">Gemini ile ekle</button>
+                  <button className="ai" disabled={busy}>
+                    {thinking ? (
+                      <>
+                        <LoaderCircle className="spin" />
+                        Hazırlanıyor
+                      </>
+                    ) : (
+                      "Gemini ile ekle"
+                    )}
+                  </button>
                 </form>
                 <section>
                   {board.lists.map((l) => (
                     <div className="column" key={l.id}>
                       <div className="row">
-                        <strong className="grow">{l.name}</strong>
+                        <strong className="grow">
+                          {l.name}{" "}
+                          <small>
+                            {l.tasks.filter((t) => !t.parent_task_id).length}
+                          </small>
+                        </strong>
                         {actions("/lists/" + l.id, l, l.position)}
                       </div>
+                      {!l.tasks.length && (
+                        <p className="hint">
+                          İlk görevini ekle veya Gemini’ye ne yapacağını yaz.
+                        </p>
+                      )}
                       {l.tasks
                         .filter((t) => !t.parent_task_id)
                         .map((t) =>
@@ -289,7 +342,11 @@ function App() {
               <div className="empty">
                 <Columns3 />
                 <h2>İlk listeni ekle</h2>
-                <p>Görevlerini gruplamak için yukarıdan bir liste oluştur.</p>
+                <p>Görevlerini gruplamak için bir liste oluştur.</p>
+                <button className="primary" onClick={addList}>
+                  <Plus />
+                  Liste oluştur
+                </button>
               </div>
             )}
           </>
@@ -311,10 +368,20 @@ function App() {
         )}
       </main>
       {dialog && (
-        <div className="shade">
+        <dialog
+          className="shade"
+          ref={(node) => {
+            if (node && !node.open) node.showModal();
+          }}
+          onCancel={() => {
+            setError("");
+            open(undefined);
+          }}
+          aria-labelledby="modal-title"
+        >
           <form
             className="card"
-            role="dialog"
+
             onSubmit={(e) => {
               e.preventDefault();
               const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -337,7 +404,9 @@ function App() {
             }}
           >
             <div className="row">
-              <h2 className="grow">{dialog.title}</h2>
+              <h2 className="grow" id="modal-title">
+                {dialog.title}
+              </h2>
               <button
                 type="button"
                 aria-label="Kapat"
@@ -423,20 +492,17 @@ function App() {
               className={dialog.remove ? "primary danger" : "primary"}
               disabled={busy}
             >
-              {dialog.remove ? "Sil" : "Kaydet"}
+              {busy ? "Bekle…" : dialog.remove ? "Sil" : "Kaydet"}
             </button>
           </form>
-        </div>
+          {toast}
+        </dialog>
       )}
-      {error && (
-        <button className="toast" role="alert" onClick={() => setError("")}>
-          {error}
-          <X />
-        </button>
-      )}
-      {busy && (
+      {!dialog && toast}
+      {busy && !dialog && (
         <div className="loading" role="status">
-          İşleniyor…
+          <LoaderCircle className="spin" />
+          {thinking ? "Gemini hazırlıyor…" : "İşleniyor…"}
         </div>
       )}
     </div>
