@@ -18,8 +18,9 @@ def token(key, version):
     return jwt.encode(
         {
             "sub": str(key),
-            "version": version,
-            "exp": datetime.now(UTC) + timedelta(hours=8),
+            "token_version": version,
+            "exp": datetime.now(UTC)
+            + timedelta(minutes=settings.access_token_expire_minutes),
         },
         settings.jwt_secret.get_secret_value(),
         algorithm="HS256",
@@ -32,8 +33,8 @@ def decode(value):
             value,
             settings.jwt_secret.get_secret_value(),
             algorithms=["HS256"],
-            options={"require": ["exp", "sub", "version"]},
+            options={"require": ["exp", "sub", "token_version"]},
         )
-        return int(claims["sub"]), claims["version"]
+        return int(claims["sub"]), claims["token_version"]
     except (jwt.InvalidTokenError, ValueError, TypeError):
         return None
