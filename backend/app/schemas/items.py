@@ -35,6 +35,28 @@ class Edit(Item):
     list_id: PositiveInt
 
 
+class Partial(Input):
+    def model_post_init(self, context):
+        if not self.model_fields_set or any(
+            getattr(self, key) is None for key in self.model_fields_set - {"due_date"}
+        ):
+            raise ValueError("Geçersiz değişiklik")
+
+
+class ListPatch(Partial):
+    name: str | None = Field(None, min_length=1, max_length=80)
+    position: int | None = Field(None, ge=0, le=100000)
+
+
+class TaskPatch(Partial):
+    title: str | None = Field(None, min_length=1, max_length=200)
+    description: str | None = Field(None, max_length=2000)
+    status: Literal["todo", "done"] | None = None
+    priority: Literal["low", "medium", "high"] | None = None
+    due_date: date | None = None
+    list_id: PositiveInt | None = None
+
+
 class TaskView(Edit):
     id: int
     parent_task_id: int | None

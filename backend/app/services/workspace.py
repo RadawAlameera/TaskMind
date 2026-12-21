@@ -49,7 +49,8 @@ class Workspace:
         return self.store.save(Task(list_id=self.column(key).id, **data.model_dump()))
 
     def update(self, row, data):
-        if isinstance(row, Task) and row.list_id != data.list_id:
+        changes = data.model_dump(exclude_unset=True)
+        if isinstance(row, Task) and row.list_id != changes.get("list_id", row.list_id):
             if (
                 row.parent_task_id
                 or self.column(row.list_id).board_id
@@ -58,7 +59,7 @@ class Workspace:
                 raise HTTPException(422, "Görev bu listeye taşınamaz.")
             for child in self.store.children(row.id):
                 child.list_id = data.list_id
-        for key, value in data.model_dump().items():
+        for key, value in changes.items():
             setattr(row, key, value)
         return self.store.save(row)
 
