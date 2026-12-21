@@ -8,6 +8,7 @@ import {
   Check,
   Sparkle,
 } from "lucide-react";
+import { GoogleButton } from "./GoogleButton";
 import { api } from "./api";
 
 export function Logo() {
@@ -123,6 +124,9 @@ export function Login({ enter }: { enter: () => void }) {
           ) : (
             <>
               <p>{description}</p>
+              {account && import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+                <GoogleButton start={start} error={setError} busy={setBusy} />
+              )}
               {!link && (
                 <label>
                   E-posta adresi
