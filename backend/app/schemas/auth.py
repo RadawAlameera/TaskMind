@@ -1,6 +1,12 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
+class Profile(BaseModel):
+    id: int
+    email: EmailStr
+    is_verified: bool
+
+
 class Address(BaseModel):
     email: EmailStr
 

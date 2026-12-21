@@ -1,10 +1,23 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 
-from app.schemas.auth import Address, Credentials, GoogleCredentials, Link, Reset
+from app.core.dependencies import current_user
+from app.schemas.auth import (
+    Address,
+    Credentials,
+    GoogleCredentials,
+    Link,
+    Profile,
+    Reset,
+)
 from app.services.auth import Auth
 from app.services.links import Links
 
 router = APIRouter(prefix="/auth")
+
+
+@router.get("/me", response_model=Profile)
+def me(user=Depends(current_user)):
+    return user
 
 
 @router.post("/register", status_code=201)
