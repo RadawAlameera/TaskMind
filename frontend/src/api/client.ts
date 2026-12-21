@@ -101,7 +101,7 @@ type Edit = Partial<
   >
 >;
 function info(row:Info){
- return {description:row.description,contactEmail:row.contact_email,coverImage:row.cover_image,dueDate:row.due_date,dueTime:row.due_time,createdAt:"",updatedAt:""}
+ return {description:row.description,contactEmail:row.contact_email,coverImage:row.cover_image?.startsWith('data:image/jpeg;base64,') ? row.cover_image : null,dueDate:row.due_date,dueTime:row.due_time,createdAt:"",updatedAt:""}
 }
 type Group=Pick<BoardDetail,"title"|"description"|"contactEmail"|"coverImage"|"dueDate"|"dueTime">
 function group(data:Group){
