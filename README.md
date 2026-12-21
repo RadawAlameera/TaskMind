@@ -26,6 +26,10 @@ flowchart LR
 - ZIP’teki React ve TypeScript arayüzü Vite ile derlenir. Tailwind ve CSS tasarımı korunur. `frontend/src/api/client.ts` ekranların kullandığı title, completed ve dueDate alanlarını API’nin name, status ve due_date alanlarına uyarlar.
 - [API sözleşmesi](docs/PROJE.md) ofis alanlarını da tanımlar. Panolar, listeler ve görevler FastAPI üzerinden SQLite’a kaydedilir. AI Asistan seçilen listeye doğal dilden görev ekler.
 
+## Pano görünümleri
+
+**Pano** sekmesinde başlığa tıklayarak görevi düzenle. Kartın sağındaki onay düğmesi tamamlanma durumunu değiştirir. **Ayrıntılar** sekmesi kapakları, notları ve alt görevleri gösterir. **Takvim** seçili panodaki görevlerin teslim saatlerini 1, 5 veya 7 günlük görünümde gösterir. Haftalık görünüm pazartesi başlar. Boş bir saate tıklayarak o saate görev ekle. Saat belirtilmeyen görevler Tüm gün satırında, tarihi olmayanlar takvimin altındadır.
+
 ## Ofis panosunu deneme
 
 Giriş yaptıktan sonra **Ofis şablonunu kullan** seçeneğine tıkla. Her tıklama dört liste ve 11 örnek görev içeren ayrı bir pano oluşturur. Mevcut panolar korunur. Tarihler oluşturma gününe göre ayarlanır. Görev Ekle penceresinde oda, sorumlu kişi, iletişim adresi ve saat girebilir, beş kapaktan birini seçebilir veya fotoğraf yükleyebilirsin. İletişim alanı otomatik e-posta göndermez.
