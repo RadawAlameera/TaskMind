@@ -44,6 +44,7 @@ class Auth:
         elif not user.is_verified:
             # Daha önce başkasının bu e-postayla belirlemiş olabileceği şifreyi koruma.
             user.hashed_password = None
+            user.token_version += 1
         if user.id:
             self.store.clear_links(user.id)
         user.google_sub = subject

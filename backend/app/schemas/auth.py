@@ -39,4 +39,8 @@ class Reset(Link, Password):
 
 
 class GoogleCredentials(BaseModel):
-    credential: str = Field(min_length=1, max_length=8192)
+    id_token: str = Field(
+        min_length=1,
+        max_length=8192,
+        validation_alias=AliasChoices("id_token", "credential"),
+    )

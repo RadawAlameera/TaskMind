@@ -61,4 +61,4 @@ def forgot(
 
 @router.post("/google")
 def google(data: GoogleCredentials, auth: Auth = Depends()):
-    return auth.google(data.credential)
+    return auth.google(data.id_token)

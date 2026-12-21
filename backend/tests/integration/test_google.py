@@ -21,7 +21,7 @@ def google(monkeypatch):
 
 
 def login(client):
-    return client.post("/api/auth/google", json={"credential": "mock"})
+    return client.post("/api/auth/google", json={"id_token": "mock"})
 
 
 def test_new(guest, google):
@@ -66,3 +66,18 @@ def test_expired(guest, google):
 def test_disabled(guest, monkeypatch):
     monkeypatch.setattr(settings, "google_client_id", "")
     assert login(guest).status_code == 503
+
+
+def test_pending_google_link_revokes_password_and_jwt(guest, google):
+    import secrets
+
+    data = {"email": google.return_value["email"], "password": secrets.token_hex(12)}
+    guest.post("/api/auth/register", json=data)
+    token = guest.post("/api/auth/login", json=data).json()["access_token"]
+    result = login(guest)
+    assert result.is_success
+    guest.headers["Authorization"] = "Bearer " + token
+    assert guest.get("/api/auth/me").status_code == 401
+    assert guest.post("/api/auth/login", json=data).status_code == 401
+    guest.headers["Authorization"] = "Bearer " + result.json()["access_token"]
+    assert guest.get("/api/boards").is_success
