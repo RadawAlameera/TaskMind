@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, MessageSquareText, Sparkles } from 'lucide-react';
 import type { BoardList } from '../types';
 
 interface AiTaskBarProps {
   lists: BoardList[];
   loading: boolean;
   onAddWithAi: (listId: string, prompt: string) => Promise<boolean>;
+  onOpenAgent: () => void;
 }
 
-export function AiTaskBar({ lists, loading, onAddWithAi }: AiTaskBarProps) {
+export function AiTaskBar({ lists, loading, onAddWithAi, onOpenAgent }: AiTaskBarProps) {
   const [prompt, setPrompt] = useState('');
   const [selectedListId, setSelectedListId] = useState(lists[0]?.id ?? '');
 
@@ -106,6 +107,14 @@ export function AiTaskBar({ lists, loading, onAddWithAi }: AiTaskBarProps) {
             )}
           </button>
 
+          <button
+            type="button"
+            onClick={onOpenAgent}
+            className="tm-btn-secondary w-full sm:w-auto shrink-0"
+          >
+            <MessageSquareText className="w-4 h-4 text-[var(--tm-accent)]" aria-hidden="true" />
+            AI Asistan
+          </button>
         </div>
       </form>
     </section>
