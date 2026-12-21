@@ -86,21 +86,3 @@ export interface ToastItem {
 }
 
 export type TaskFilterStatus = 'all' | 'open' | 'completed';
-
-export interface RankedEmail {
-  id: string;
-  threadId: string;
-  subject: string;
-  fromName: string;
-  fromEmail: string;
-  date: string;
-  snippet: string;
-  unread: boolean;
-  starred: boolean;
-  importanceScore: number;
-  tier: 'critical' | 'high' | 'normal' | 'low';
-  reason: string;
-  suggestedTaskTitle: string;
-  suggestedPriority: Priority;
-  suggestedDueDate: string | null;
-}
