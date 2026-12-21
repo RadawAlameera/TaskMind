@@ -2,6 +2,18 @@
 
 TaskMind, ders ve proje işlerini panolar, listeler ve görevler halinde düzenleyen bir web uygulamasıdır. Kullanıcı hesabına giriş yaptıktan sonra panolarını seçebilir, görevleri taşıyabilir, öncelik ve tarih belirleyebilir. Gemini, serbest metinden görev çıkarır ve büyük görevleri adımlara ayırır.
 
+## Kullanılan diller ve kod dağılımı
+
+[GitHub’ın dil istatistikleri](https://api.github.com/repos/aimniv/TaskMind/languages) [6c86bbb](https://github.com/aimniv/TaskMind/tree/6c86bbb) sürümünde toplam **248.241 bayt** kod gösteriyor. Her dilin payı, o dildeki kodun bayt cinsinden boyutunun toplama bölünmesiyle hesaplandı.
+
+| Dil | Kullanım alanı | Boyut (bayt) | Kod payı |
+| --- | --- | ---: | ---: |
+| TypeScript | React arayüzü ve API istemcisi | 165.270 | **%66,6** |
+| Python | FastAPI, veritabanı işlemleri ve Gemini entegrasyonu | 61.835 | **%24,9** |
+| CSS | Pano düzeni ve görsel stiller | 19.868 | **%8,0** |
+| HTML | Web uygulamasının giriş sayfası | 782 | **%0,3** |
+| Dockerfile | Frontend ve backend imajlarının oluşturulması | 486 | **%0,2** |
+
 ## Mimari
 
 ```mermaid
