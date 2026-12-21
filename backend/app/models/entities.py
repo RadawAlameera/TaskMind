@@ -39,7 +39,18 @@ class AuthToken(Base):
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
-class Board(Base):
+class CardInfo:
+    cover_image: Mapped[str | None]
+    due_time: Mapped[str | None]
+    contact_email: Mapped[str] = mapped_column(default="", server_default="")
+
+
+class GroupInfo(CardInfo):
+    description: Mapped[str] = mapped_column(default="", server_default="")
+    due_date: Mapped[date | None]
+
+
+class Board(GroupInfo, Base):
     __tablename__ = "boards"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
@@ -51,7 +62,7 @@ class Board(Base):
     )
 
 
-class TaskList(Base):
+class TaskList(GroupInfo, Base):
     __tablename__ = "lists"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
@@ -64,7 +75,9 @@ class TaskList(Base):
     )
 
 
-class Task(Base):
+class Task(CardInfo, Base):
+    location: Mapped[str] = mapped_column(default="", server_default="")
+    assignee: Mapped[str] = mapped_column(default="", server_default="")
     __tablename__ = "tasks"
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str]
