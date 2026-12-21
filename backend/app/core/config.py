@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_model: str = ""
     frontend_origin: str = "http://localhost:5173"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    mail_from: str = "TaskMind <noreply@localhost>"
+    frontend_url: str = "http://localhost:5173"
     database_url: str = f"sqlite:///{ROOT / 'taskmind.db'}"
 
 
