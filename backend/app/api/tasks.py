@@ -16,6 +16,16 @@ def get_task(key: int, ws: Workspace = Depends()):
     return ws.task(key)
 
 
+@router.get("/lists/{key}/tasks", response_model=list[items.TaskView])
+def tasks(key: int, ws: Workspace = Depends()):
+    return ws.column(key).tasks
+
+
+@router.patch("/tasks/{key}", response_model=items.TaskView)
+def patch_task(key: int, data: items.TaskPatch, ws: Workspace = Depends()):
+    return ws.update(ws.task(key), data)
+
+
 @router.put("/tasks/{key}", response_model=items.TaskView)
 def edit_task(key: int, data: items.Edit, ws: Workspace = Depends()):
     return ws.update(ws.task(key), data)
