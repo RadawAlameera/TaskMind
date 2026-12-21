@@ -34,7 +34,9 @@ def health():
 
 
 app.include_router(boards.router)
+app.include_router(boards.router, prefix="/api")
 app.include_router(tasks.router)
+app.include_router(tasks.router, prefix="/api")
 
 app.include_router(auth.router)
 app.include_router(auth.router, prefix="/api")

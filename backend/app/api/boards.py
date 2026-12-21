@@ -21,6 +21,7 @@ def get_board(key: int, ws: Workspace = Depends()):
     return ws.board(key)
 
 
+@router.patch("/boards/{key}", response_model=items.Detail)
 @router.put("/boards/{key}", response_model=items.Detail)
 def edit_board(key: int, data: items.Name, ws: Workspace = Depends()):
     return ws.update(ws.board(key), data)
@@ -39,6 +40,16 @@ def create_column(key: int, data: items.Column, ws: Workspace = Depends()):
 @router.get("/lists/{key}", response_model=items.ListView)
 def get_column(key: int, ws: Workspace = Depends()):
     return ws.column(key)
+
+
+@router.get("/boards/{key}/lists", response_model=list[items.ListView])
+def board_lists(key: int, ws: Workspace = Depends()):
+    return ws.board(key).lists
+
+
+@router.patch("/lists/{key}", response_model=items.ListView)
+def patch_column(key: int, data: items.ListPatch, ws: Workspace = Depends()):
+    return ws.update(ws.column(key), data)
 
 
 @router.put("/lists/{key}", response_model=items.ListView)
