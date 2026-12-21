@@ -1,5 +1,6 @@
 import os
 import secrets
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,7 +16,14 @@ def guest():
     from app.main import app
 
     Base.metadata.drop_all(engine)
-    with TestClient(app) as client:
+    from app.services.links import attempts
+
+    attempts.clear()
+    with (
+        patch("app.services.email.EmailService.send") as mail,
+        TestClient(app) as client,
+    ):
+        client.mail = mail
         yield client
     engine.dispose()
 
@@ -23,6 +31,9 @@ def guest():
 def sign_in(client, email):
     data = {"email": email, "password": secrets.token_hex(12)}
     assert client.post("/auth/register", json=data).status_code == 201
+    assert client.post(
+        "/api/auth/verify-email", json={"token": client.mail.call_args.args[-1]}
+    ).is_success
     token = client.post("/auth/login", json=data).json()["access_token"]
     client.headers["Authorization"] = "Bearer " + token
     return data

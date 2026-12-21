@@ -1,0 +1,70 @@
+import secrets
+from unittest.mock import patch
+
+from conftest import sign_in
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import engine
+from app.models.entities import MailToken
+from app.services.links import digest
+
+prefix = "/api/auth/"
+address = {"email": "student@example.org"}
+
+
+def test_verification(guest):
+    data = dict(address, password=secrets.token_hex(10))
+    assert guest.post(prefix + "register", json=data).status_code == 201
+    assert guest.post(prefix + "login", json=data).status_code == 403
+    token = guest.mail.call_args.args[-1]
+    with Session(engine) as db:
+        row = db.scalar(select(MailToken))
+        assert row.digest == digest(token) and row.digest != token
+    url = prefix + "verify-email"
+    assert guest.post(url, json={"token": "wrong"}).status_code == 400
+    assert (
+        guest.post(
+            prefix + "reset-password",
+            json={"token": token, "password": data["password"]},
+        ).status_code
+        == 400
+    )
+    with patch("app.services.links.time", return_value=10**10):
+        assert guest.post(url, json={"token": token}).status_code == 400
+    guest.post(prefix + "resend-verification", json=address)
+    new = guest.mail.call_args.args[-1]
+    assert new != token
+    assert guest.post(url, json={"token": token}).status_code == 400
+    assert guest.post(url, json={"token": new}).is_success
+    assert guest.post(url, json={"token": new}).status_code == 400
+    assert guest.post(prefix + "login", json=data).is_success
+
+
+def test_reset(guest):
+    old = sign_in(guest, address["email"])
+    guest.post(prefix + "forgot-password", json=address)
+    data = {"password": secrets.token_hex(12), "token": guest.mail.call_args.args[-1]}
+    url = prefix + "reset-password"
+    with patch("app.services.links.time", return_value=10**10):
+        assert guest.post(url, json=data).status_code == 400
+    assert guest.post(url, json=data).is_success
+    assert guest.post(url, json=data).status_code == 400
+    assert guest.get("/boards").status_code == 401
+    assert guest.post(prefix + "login", json=old).status_code == 401
+    assert guest.post(
+        prefix + "login", json=dict(address, password=data["password"])
+    ).is_success
+
+
+def test_enumeration_and_limit(guest):
+    guest.post(prefix + "register", json=dict(address, password=secrets.token_hex(10)))
+    guest.mail.reset_mock()
+    for action in ["forgot-password", "resend-verification"]:
+        url = prefix + action
+        missing = guest.post(url, json={"email": "missing@example.org"})
+        for _ in range(4):
+            response = guest.post(url, json=address)
+            assert response.status_code == missing.status_code == 200
+            assert response.json() == missing.json()
+    assert guest.mail.call_count == 3
