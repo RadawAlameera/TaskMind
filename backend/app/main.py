@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import auth, boards, tasks
+from app.api import ai, auth, boards, tasks
 from app.core.config import settings
 from app.core.database import Base, engine
 
@@ -41,3 +41,6 @@ async def invalid(request, exc):
     return JSONResponse(
         {"detail": "Girdi geçersiz. Alanları kontrol edin."}, status_code=422
     )
+
+
+app.include_router(ai.router)
