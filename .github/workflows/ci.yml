@@ -28,6 +28,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
+      - run: npm test
       - run: npm run lint
       - run: npm run build
   docker:
@@ -35,4 +36,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
+      - run: docker compose config --quiet
       - run: docker compose build
