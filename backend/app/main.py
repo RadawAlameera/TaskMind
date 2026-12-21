@@ -1,0 +1,26 @@
+from contextlib import asynccontextmanager
+
+from app.core.config import settings
+from app.core.database import Base, engine
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+
+@asynccontextmanager
+async def lifespan(app):
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(title="TaskMind", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin],
+    allow_headers=["Authorization", "Content-Type"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
