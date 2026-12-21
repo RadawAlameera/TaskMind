@@ -16,7 +16,15 @@ address = {"email": "student@example.org"}
 def test_verification(guest):
     data = dict(address, password=secrets.token_hex(10))
     assert guest.post(prefix + "register", json=data).status_code == 201
-    assert guest.post(prefix + "login", json=data).status_code == 403
+    login = guest.post(prefix + "login", json=data).json()
+    assert set(login) == {"access_token", "token_type"}
+    guest.headers["Authorization"] = "Bearer " + login["access_token"]
+    assert guest.get(prefix + "me").json()["is_verified"] is False
+    for path in ["/api/boards", "/api/boards/1/lists", "/api/lists/1/tasks"]:
+        blocked = guest.get(path)
+        assert blocked.status_code == 403 and blocked.json() == {
+            "detail": "email_not_verified"
+        }
     token = guest.mail.call_args.args[-1]
     with Session(engine) as db:
         row = db.scalar(select(AuthToken))
