@@ -24,6 +24,8 @@ interface TaskModalProps {
   lists: BoardList[];
   defaultListId: string;
   defaultEmail?: string;
+  day?: string;
+  time?: string;
   task?: Task | null;
   submitting?: boolean;
   onSubmit: (payload: TaskFormPayload) => Promise<void>;
@@ -36,6 +38,8 @@ export function TaskModal({
   lists,
   defaultListId,
   defaultEmail = '',
+  day,
+  time,
   task,
   submitting = false,
   onSubmit,
@@ -73,8 +77,8 @@ export function TaskModal({
       setTitle('');
       setDescription('');
       setPriority('medium');
-      setDueDate(getTodayIsoLocal());
-      setDueTime(getDefaultTimeRounded());
+      setDueDate(day ?? getTodayIsoLocal());
+      setDueTime(time ?? getDefaultTimeRounded());
       setLocation('');
       setAssignee('');
       setContactEmail('');
@@ -84,7 +88,7 @@ export function TaskModal({
     }
     setNewSubtaskTitle('');
     setError(null);
-  }, [open, mode, task, defaultListId, lists]);
+  }, [open, mode, task, defaultListId, lists, day, time]);
 
   useEffect(() => {
     if (!open) return;
@@ -100,10 +104,7 @@ export function TaskModal({
   const handleAddSubtask = () => {
     const trimmed = newSubtaskTitle.trim();
     if (!trimmed) return;
-    setSubtasks((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), title: trimmed, completed: false },
-    ]);
+    setSubtasks((prev) => [...prev, { id: crypto.randomUUID(), title: trimmed, completed: false }]);
     setNewSubtaskTitle('');
   };
 
@@ -170,7 +171,10 @@ export function TaskModal({
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
-            <label htmlFor="task-title" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+            <label
+              htmlFor="task-title"
+              className="block text-sm font-medium text-[var(--tm-text)] mb-1.5"
+            >
               Başlık
             </label>
             <input
@@ -187,7 +191,10 @@ export function TaskModal({
           </div>
 
           <div>
-            <label htmlFor="task-desc" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+            <label
+              htmlFor="task-desc"
+              className="block text-sm font-medium text-[var(--tm-text)] mb-1.5"
+            >
               Detaylar <span className="text-[var(--tm-text-muted)] font-normal">(İsteğe bağlı)</span>
             </label>
             <textarea
@@ -203,7 +210,10 @@ export function TaskModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="task-list" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+              <label
+                htmlFor="task-list"
+                className="block text-sm font-medium text-[var(--tm-text)] mb-1.5"
+              >
                 Liste
               </label>
               <select
@@ -221,7 +231,10 @@ export function TaskModal({
             </div>
 
             <div>
-              <label htmlFor="task-priority" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+              <label
+                htmlFor="task-priority"
+                className="block text-sm font-medium text-[var(--tm-text)] mb-1.5"
+              >
                 Öncelik
               </label>
               <select
@@ -289,7 +302,10 @@ export function TaskModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="task-location" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+              <label
+                htmlFor="task-location"
+                className="block text-sm font-medium text-[var(--tm-text)] mb-1.5"
+              >
                 Konum / Oda
               </label>
               <input
@@ -304,7 +320,10 @@ export function TaskModal({
             </div>
 
             <div>
-              <label htmlFor="task-assignee" className="block text-sm font-medium text-[var(--tm-text)] mb-1.5">
+              <label
+                htmlFor="task-assignee"
+                className="block text-sm font-medium text-[var(--tm-text)] mb-1.5"
+              >
                 Sorumlu Kişi
               </label>
               <input
@@ -346,7 +365,12 @@ export function TaskModal({
             />
           </div>
 
-          <PhotoPicker value={coverImage} onChange={setCoverImage} label="Kapak Fotoğrafı" disabled={submitting} />
+          <PhotoPicker
+            value={coverImage}
+            onChange={setCoverImage}
+            label="Kapak Fotoğrafı"
+            disabled={submitting}
+          />
 
           {mode === 'edit' && (
             <div className="pt-2 border-t border-[var(--tm-border)]">
@@ -372,7 +396,9 @@ export function TaskModal({
                     />
                     <span
                       className={`flex-1 text-sm ${
-                        sub.completed ? 'line-through text-[var(--tm-text-muted)]' : 'text-[var(--tm-text)]'
+                        sub.completed
+                          ? 'line-through text-[var(--tm-text-muted)]'
+                          : 'text-[var(--tm-text)]'
                       }`}
                     >
                       {sub.title}
