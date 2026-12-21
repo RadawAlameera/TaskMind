@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import session
-from app.models.entities import Board, Task
+from app.models.entities import Board, Task, User
 
 
 class Store:
@@ -32,3 +32,6 @@ class Store:
                 self.db.delete(child)
         self.db.delete(row)
         self.db.commit()
+
+    def by_email(self, email):
+        return self.db.scalar(select(User).where(User.email == email))
