@@ -14,7 +14,8 @@ class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(unique=True)
-    hashed_password: Mapped[str]
+    hashed_password: Mapped[str | None]
+    google_sub: Mapped[str | None] = mapped_column(unique=True)
     is_verified: Mapped[bool] = mapped_column(default=False)
     session_version: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(default=now)

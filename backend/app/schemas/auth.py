@@ -26,3 +26,7 @@ class Credentials(Address, Password):
 
 class Reset(Link, Password):
     pass
+
+
+class GoogleCredentials(BaseModel):
+    credential: str = Field(min_length=1, max_length=8192)

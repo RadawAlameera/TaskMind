@@ -1,6 +1,6 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 
-from app.schemas.auth import Address, Credentials, Link, Reset
+from app.schemas.auth import Address, Credentials, GoogleCredentials, Link, Reset
 from app.services.auth import Auth
 from app.services.links import Links
 
@@ -44,3 +44,8 @@ def forgot(
     data: Address, request: Request, tasks: BackgroundTasks, links: Links = Depends()
 ):
     return links.request(data.email, "reset-password", request.client.host, tasks)
+
+
+@router.post("/google")
+def google(data: GoogleCredentials, auth: Auth = Depends()):
+    return auth.google(data.credential)
