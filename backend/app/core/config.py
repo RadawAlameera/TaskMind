@@ -11,7 +11,8 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(min_length=32)
     gemini_api_key: SecretStr | None = None
     gemini_model: str = ""
-    frontend_origin: str = "http://localhost:5173"
+    access_token_expire_minutes: int = Field(default=480, gt=0)
+    cors_origin: str = "http://localhost:5173"
     google_client_id: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
