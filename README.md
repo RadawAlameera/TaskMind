@@ -25,7 +25,7 @@ Görev eklerken başlık, tarih ve önceliği tek tek doldurma ihtiyacını azal
 
 ## Kullanılan diller ve kod dağılımı
 
-[GitHub’ın dil istatistikleri](https://api.github.com/repos/aimniv/TaskMind/languages) [6c86bbb](https://github.com/aimniv/TaskMind/tree/6c86bbb) sürümünde toplam **248.241 bayt** kod gösteriyor. Her dilin payı, o dildeki kodun bayt cinsinden boyutunun toplama bölünmesiyle hesaplandı.
+[GitHub’ın dil istatistikleri](https://api.github.com/repos/aimniv/TaskMind/languages) [6c86bbb](https://github.com/RadawAlameera/TaskMind/tree/6c86bbb) sürümünde toplam **248.241 bayt** kod gösteriyor. Her dilin payı, o dildeki kodun bayt cinsinden boyutunun toplama bölünmesiyle hesaplandı.
 
 | Dil | Kullanım alanı | Boyut (bayt) | Kod payı |
 | --- | --- | ---: | ---: |
@@ -235,18 +235,18 @@ Google Gemini, görev metnini yapılandırılmış alanlara dönüştürür ve a
 
 ## Kod Kalitesi
 
-[TaskMind CI](https://github.com/aimniv/TaskMind/actions/workflows/ci.yml) Ruff, pytest, pip-audit, frontend testleri, TypeScript kontrolü ve Docker derlemelerini çalıştırır. [SonarQube Cloud](https://sonarcloud.io/dashboard?id=aimniv_TaskMind) ise depoyu otomatik olarak analiz eder.
+[TaskMind CI](https://github.com/RadawAlameera/TaskMind/actions/workflows/ci.yml) Ruff, pytest, pip-audit, frontend testleri, TypeScript kontrolü ve Docker derlemelerini çalıştırır. [SonarQube Cloud](https://sonarcloud.io/dashboard?id=aimniv_TaskMind) bağlantısı kaynak depo [aimniv/TaskMind](https://github.com/aimniv/TaskMind) için yapılan analizi gösterir.
 
-### Güncel SonarQube Cloud sonuçları
+### Kaynak deponun SonarQube Cloud sonuçları
 
 [![Kalite kapısı](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=alert_status)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
 [![Güvenlik](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=security_rating)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
 [![Güvenilirlik](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
 [![Bakım kolaylığı](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=sqale_rating)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
 
-### İlk statik analiz
+### Kaynak depodaki ilk statik analiz
 
-[312ba3b](https://github.com/aimniv/TaskMind/commit/312ba3b) sürümü için 22 Aralık 2026 tarihinde alınan ilk raporun sonuçları aşağıdadır. Tarih Türkiye saatine göredir.
+[312ba3b](https://github.com/RadawAlameera/TaskMind/commit/312ba3b) sürümü için 22 Aralık 2026 tarihinde alınan ilk raporun sonuçları aşağıdadır. Tarih Türkiye saatine göredir.
 
 | Alan | İlk derece | Bulgu |
 |---|---|---|
@@ -267,7 +267,7 @@ Analiz 6.935 kod satırında %2,4 tekrarlanan satır oranı bildirdi. İlk anali
 
 ## Geliştirme Süreci
 
-Özellikler ayrı dallarda geliştirildi. İlk birleştirmeler yerel Git geçmişinde yapıldı. [GitHub PR kayıtları](https://github.com/aimniv/TaskMind/pulls?q=is%3Apr) ve [commit geçmişi](https://github.com/aimniv/TaskMind/commits/main/) ayrı ayrı incelenebilir.
+Özellikler ayrı dallarda geliştirildi. İlk birleştirmeler yerel Git geçmişinde yapıldı. [GitHub PR kayıtları](https://github.com/RadawAlameera/TaskMind/pulls?q=is%3Apr) ve [commit geçmişi](https://github.com/RadawAlameera/TaskMind/commits/main/) ayrı ayrı incelenebilir.
 
 ## Proje Durumu
 
@@ -282,4 +282,4 @@ Pano, liste, görev ve yerel e-posta akışları çalıştırıldı. Canlı Goog
 
 ## Geliştirici
 
-Aymen Ibrahim Hammood Hammood, İskenderun Teknik Üniversitesi, Bilgisayar Mühendisliği
+Radwah Alameera
