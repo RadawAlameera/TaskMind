@@ -235,9 +235,26 @@ Google Gemini, görev metnini yapılandırılmış alanlara dönüştürür ve a
 
 ## Kod Kalitesi
 
-[TaskMind CI](https://github.com/aimniv/TaskMind/actions/workflows/ci.yml) iş akışı Ruff, pytest-cov, pip-audit, frontend kontrolü ve derleme ile Docker imajlarının derlenmesini içerir. SonarCloud’a depoyu bağla. GitHub Settings → Secrets and variables → Actions altında SONAR_TOKEN değerini secret, SONAR_PROJECT_KEY ve SONAR_ORGANIZATION değerlerini repository variable olarak ekle. İki değişken tanımlanmadan analiz işi atlanır. CI tabanlı analiz için SonarCloud otomatik analizini kapat.
+[TaskMind CI](https://github.com/aimniv/TaskMind/actions/workflows/ci.yml) Ruff, pytest, pip-audit, frontend testleri, TypeScript kontrolü ve Docker derlemelerini çalıştırır. [SonarQube Cloud](https://sonarcloud.io/dashboard?id=aimniv_TaskMind) ise depoyu otomatik olarak analiz eder.
 
-[GitHub Actions çalışmasında](https://github.com/aimniv/TaskMind/actions/runs/50906817220) backend, frontend ve Docker kontrolleri geçti. [SonarCloud analizi](https://github.com/aimniv/TaskMind/actions/runs/50906817514) yapılandırma eksikliği nedeniyle atlandı. Doğrulanmış bir kalite kapısı sonucu veya harf notu bulunmuyor.
+### Güncel SonarQube Cloud sonuçları
+
+[![Kalite kapısı](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=alert_status)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
+[![Güvenlik](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=security_rating)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
+[![Güvenilirlik](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
+[![Bakım kolaylığı](https://sonarcloud.io/api/project_badges/measure?project=aimniv_TaskMind&metric=sqale_rating)](https://sonarcloud.io/dashboard?id=aimniv_TaskMind)
+
+### İlk statik analiz
+
+[312ba3b](https://github.com/aimniv/TaskMind/commit/312ba3b) sürümü için 22 Aralık 2026 tarihinde alınan ilk raporun sonuçları aşağıdadır. Tarih Türkiye saatine göredir.
+
+| Alan | İlk derece | Bulgu |
+|---|---|---|
+| Güvenlik | C | 12 güvenlik bulgusu |
+| Güvenilirlik | C | 1 hata |
+| Bakım kolaylığı | A | 8 kod kalitesi bulgusu |
+
+Analiz 6.935 kod satırında %2,4 tekrarlanan satır oranı bildirdi. İlk analizde kalite kapısı hesaplanmadı. Testler bölümündeki %99 kapsam, yerel pytest-cov ölçümüdür.
 
 ## Karşılaşılan Zorluklar ve Çözümler
 
@@ -254,7 +271,7 @@ Google Gemini, görev metnini yapılandırılmış alanlara dönüştürür ve a
 
 ## Proje Durumu
 
-Pano, liste, görev ve yerel e-posta akışları çalıştırıldı. Canlı Google girişi, SMTP teslimi ve Gemini üretimi için servis bilgileri gerekiyor. SonarCloud sonucu henüz doğrulanmadı.
+Pano, liste, görev ve yerel e-posta akışları çalıştırıldı. Canlı Google girişi, SMTP teslimi ve Gemini üretimi için servis bilgileri gerekiyor. İlk statik analiz tamamlandı. Güvenlik ve güvenilirlik bulguları inceleme bekliyor.
 
 ## Geliştirilebilecek Alanlar
 
