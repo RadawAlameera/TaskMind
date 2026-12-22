@@ -282,4 +282,4 @@ Pano, liste, görev ve yerel e-posta akışları çalıştırıldı. Canlı Goog
 
 ## Geliştirici
 
-Aymen Ibrahim Hammood Hammood, İskenderun Teknik Üniversitesi, Bilgisayar Mühendisliği
+Radwah Alameera
