@@ -260,7 +260,21 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+.pop .priority-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border-top: 1px solid #eee;
+  font-size: 13px;
+}
+.priority-filter select {
+  padding: 4px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
 .findbar {
+  flex-wrap: wrap;
   margin-bottom: 14px;
   gap: 8px;
 }

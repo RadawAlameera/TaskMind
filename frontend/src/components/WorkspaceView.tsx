@@ -18,6 +18,7 @@ import type {
   BoardDetail,
   BoardList,
   BoardSummary,
+  Priority,
   Task,
   TaskFilterStatus,
   ToastType,
@@ -69,6 +70,7 @@ export function WorkspaceView({
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<TaskFilterStatus>('all');
+  const [priorityFilter, setPriorityFilter] = useState<Priority | 'all'>('all');
 
   // Modals
   const [boardModal, setBoardModal] = useState<{ open: boolean; mode: 'create' | 'edit' }>({
@@ -737,6 +739,8 @@ export function WorkspaceView({
                   search={setSearchQuery}
                   status={statusFilter}
                   filter={setStatusFilter}
+                  priority={priorityFilter}
+                  setPriority={setPriorityFilter}
                 />
                 {view === 'full' && (
                   <>
@@ -802,7 +806,7 @@ export function WorkspaceView({
                     <div className="overflow-x-auto shrink-0 tm-kanban-scroll pb-4 lg:pb-2">
                       <div className="flex items-start gap-3.5">
                         {boardDetail.lists.map((list, idx) => {
-                          const visibleTasks = filterTasks(list.tasks, searchQuery, statusFilter);
+                          const visibleTasks = filterTasks(list.tasks, searchQuery, statusFilter, priorityFilter);
                           const laneIdx = idx % 5;
                           const listDue = getDueDateInfo(list.dueDate, false, undefined, list.dueTime);
 
