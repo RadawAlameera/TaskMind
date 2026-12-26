@@ -42,7 +42,7 @@ Bu günlük, TaskMind için hangi önerilerin uygulandığını, hangilerinin re
 - **Amaç** — Sunumda çalıştırılabilen bir uygulama ve kanıtlanabilir ölçümler göstermek.
 - **Sorun** — İlk tanıtım sayfasında gösterilen “38 test”, “%94 kapsam” ve “MERGED” ifadelerinin çalıştırma kaydı yoktu. Bunlar proje sonucu olarak kullanılmadı.
 - **Karar** — Tanıtım sayfası reddedildi. Test ve birleştirme durumu için araç çıktısı şartı getirildi.
-- **Kontrol** — [Yerel ölçümde](dogrulama.md) 36 test geçti, 1 uyarı alındı ve kapsam %99 çıktı. Birleştirmeler [GitHub PR kayıtlarından](https://github.com/aimniv/TaskMind/pulls?q=is%3Apr+is%3Amerged) kontrol edildi.
+- **Kontrol** — [Yerel ölçümde](dogrulama.md) 36 test geçti, 1 uyarı alındı ve kapsam %99 çıktı. Kaynak deponun PR kayıtları artık gizli. [Birleştirme commitleri](https://github.com/RadawAlameera/TaskMind/commits/f348e4b/) aktarılan geçmişte görülebilir.
 
 ## K5 · Arayüz ve kapsam düzeltmeleri
 
@@ -50,8 +50,8 @@ Bu günlük, TaskMind için hangi önerilerin uygulandığını, hangilerinin re
 
 - **Amaç** — Mevcut arayüzü görev yönetimi için uyarlamak.
 - **Çıktı** — Ofis panosu, Gmail paneli, takvim ve sade kart görünümü denendi. Gmail için canlı bağlantı kurulamadı.
-- **Karar** — Pano ve Ayrıntılar korundu. Ders dışı kapsam ve ek erişim ihtiyacı nedeniyle Gmail istemcisi ve takvim [kaynak koddan çıkarıldı](https://github.com/aimniv/TaskMind/commit/f748c05). Alternatifler [ADR 0005](adr/0005-kapsam-karari.md) içinde karşılaştırıldı.
-- **Kontrol** — [Başlık ve kaydırma düzeltmesinden](https://github.com/aimniv/TaskMind/commit/34bd255) sonra 18 kartlı bir listede son göreve tarayıcıdan erişildi.
+- **Karar** — Pano ve Ayrıntılar korundu. Ders dışı kapsam ve ek erişim ihtiyacı nedeniyle Gmail istemcisi ve takvim [kaynak koddan çıkarıldı](https://github.com/RadawAlameera/TaskMind/commit/f748c05). Alternatifler [ADR 0005](adr/0005-kapsam-karari.md) içinde karşılaştırıldı.
+- **Kontrol** — [Başlık ve kaydırma düzeltmesinden](https://github.com/RadawAlameera/TaskMind/commit/34bd255) sonra 18 kartlı bir listede son göreve tarayıcıdan erişildi.
 
 ## K6 · Frontend taslağının kullanımı
 
@@ -59,7 +59,7 @@ Bu günlük, TaskMind için hangi önerilerin uygulandığını, hangilerinin re
 
 - **Amaç** — Sağlanan React ve TypeScript arayüzünü mevcut FastAPI servisine bağlamak.
 - **Karar** — `taskmind.zip` içindeki arayüz temel alındı. Taslağın sunucu kodu kullanılmadı. [API istemcisi](../frontend/src/api/client.ts) ekranlardaki `completed` değerini sunucudaki `status` alanına dönüştürecek şekilde uyarlandı.
-- **Kontrol** — [Entegrasyon değişikliği](https://github.com/aimniv/TaskMind/commit/0573943), tarayıcıdaki görev akışı, Node testleri, TypeScript kontrolü ve Vite derlemesi incelendi.
+- **Kontrol** — [Entegrasyon değişikliği](https://github.com/RadawAlameera/TaskMind/commit/0573943), tarayıcıdaki görev akışı, Node testleri, TypeScript kontrolü ve Vite derlemesi incelendi.
 
 ## K7 · README ve karar kayıtları
 
@@ -68,7 +68,7 @@ Bu günlük, TaskMind için hangi önerilerin uygulandığını, hangilerinin re
 - **Amaç** — Ders için kurulum, test ve mimari kararları belgelemek.
 - **Çıktı** — README, beş karar kaydı, kullanım günlüğü ve PR şablonu taslakları.
 - **Karar** — Doğrulanmayan kalite notu çıkarıldı. JWT iptali, portlar ve doğrulama bağlantılarının süreleri uygulamayla eşleştirildi.
-- **Kontrol** — [README değişikliği](https://github.com/aimniv/TaskMind/pull/2) ile [Compose dosyası](../docker-compose.yml), [güvenlik kodu](../backend/app/core/security.py) ve [e-posta bağlantıları](../backend/app/services/links.py) karşılaştırıldı.
+- **Kontrol** — [README değişikliği](https://github.com/RadawAlameera/TaskMind/commit/d047a05) ile [Compose dosyası](../docker-compose.yml), [güvenlik kodu](../backend/app/core/security.py) ve [e-posta bağlantıları](../backend/app/services/links.py) karşılaştırıldı.
 
 ## K8 · Ürün içinde Gemini kullanımı
 
@@ -77,6 +77,12 @@ Bu günlük, TaskMind için hangi önerilerin uygulandığını, hangilerinin re
 - **Amaç** — Cümleden görev çıkarmak ve bir ana görevi alt görevlere bölmek.
 - **Karar** — Kullanıcı metni sistem talimatından ayrıldı, 500 karakter sınırı kondu ve JSON çıktısı Pydantic ile doğrulandı. [ADR 0004](adr/0004-gemini-entegrasyonu-ve-guvenlik.md) alternatifleri ve kalan riskleri açıklar.
 - **Kontrol** — [Entegrasyon testlerinde](../backend/tests/integration/test_ai.py) model yanıtları taklit edildi. Anahtar olmadan çalışan sunucuda iki istek de HTTP 503 döndürdü. Canlı model başarısı ölçülmedi.
+
+## K9 · Pano ve Ayrıntılar görünümlerinde öncelik filtresi
+
+OpenAI Codex, görev önceliğini arama ve tamamlanma durumuyla birlikte süzen kodu, testleri ve belge güncellemesini hazırladı. Seçim iki görünümde aynı React durumunu kullanır. Filtre görev kayıtlarını değiştirmez.
+
+Codex mevcut filtre testine birleşik seçim, boş sonuç ve sıralamanın korunması kontrollerini ekledi. Beş frontend testi, TypeScript denetimi ve Vite derlemesi geçti. Görünümler arası geçiş tarayıcıda henüz sınanmadı.
 
 ## Gizlilik ve doğrulama
 

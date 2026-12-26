@@ -12,8 +12,8 @@ import {
   Layers,
   X,
 } from 'lucide-react';
-import type { BoardDetail, BoardList, Task, TaskFilterStatus } from '../types';
-import { filterTasks } from '../utils/taskUtils';
+import type { BoardDetail, BoardList, Priority, Task, TaskFilterStatus } from '../types';
+import { filterTasks, PRIORITY_META } from '../utils/taskUtils';
 import { useState } from 'react';
 export type View = 'compact' | 'full';
 type Props = {
@@ -31,6 +31,8 @@ type Props = {
   search: (v: string) => void;
   status: TaskFilterStatus;
   filter: (s: TaskFilterStatus) => void;
+  priority: Priority | 'all';
+  setPriority: (value: Priority | 'all') => void;
 };
 export function FocusBoard({
   board,
@@ -47,10 +49,12 @@ export function FocusBoard({
   search,
   status,
   filter,
+  priority,
+  setPriority,
 }: Props) {
   const [find, setFind] = useState(false);
   const [menu, setMenu] = useState('');
-  const lists = board.lists.map((l) => ({ ...l, tasks: filterTasks(l.tasks, query, status) }));
+  const lists = board.lists.map((l) => ({ ...l, tasks: filterTasks(l.tasks, query, status, priority) }));
   return (
     <>
       <div className="desk-title">
@@ -95,7 +99,8 @@ export function FocusBoard({
           <button
             aria-label="Görevleri filtrele"
             title="Filtre"
-            aria-pressed={status !== 'all'}
+            aria-pressed={status !== 'all' || priority !== 'all'}
+            aria-expanded={menu === 'filter'}
             onClick={() => setMenu(menu === 'filter' ? '' : 'filter')}
           >
             <SlidersHorizontal />
@@ -124,7 +129,7 @@ export function FocusBoard({
             </button>
           </div>
           {menu && (
-            <div className="pop" onClick={() => setMenu('')}>
+            <div className="pop" onClick={() => { if (menu === 'new') setMenu(''); }}>
               {menu === 'new' ? (
                 <>
                   <button onClick={createList}>
@@ -139,24 +144,36 @@ export function FocusBoard({
                   ))}
                 </>
               ) : (
-                (
-                  [
+                <>
+                  {([
                     ['all', 'Tümü'],
                     ['open', 'Açık'],
                     ['completed', 'Tamamlanan'],
-                  ] as const
-                ).map(([v, label]) => (
-                  <button key={v} onClick={() => filter(v)}>
-                    {status === v && <Check />}
-                    {label}
-                  </button>
-                ))
+                  ] as const).map(([v, label]) => (
+                    <button key={v} aria-pressed={status === v} onClick={() => filter(v)}>
+                      {status === v && <Check />}
+                      {label}
+                    </button>
+                  ))}
+                  <label className="priority-filter">
+                    Öncelik
+                    <select
+                      value={priority}
+                      onChange={(e) => setPriority(e.target.value as Priority | 'all')}
+                    >
+                      <option value="all">Tümü</option>
+                      {Object.entries(PRIORITY_META).map(([value, meta]) => (
+                        <option key={value} value={value}>{meta.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                </>
               )}
             </div>
           )}
         </div>
       </div>
-      {(find || query || status !== 'all') && (
+      {(find || query || status !== 'all' || priority !== 'all') && (
         <div className="findbar">
           {(find || query) && (
             <input
@@ -172,11 +189,17 @@ export function FocusBoard({
               {status === 'open' ? 'Açık' : 'Tamamlanan'} <X size={14} />
             </button>
           )}
+          {priority !== 'all' && (
+            <button onClick={() => setPriority('all')}>
+              {PRIORITY_META[priority].label} öncelik <X size={14} />
+            </button>
+          )}
           <button
-            aria-label="Aramayı temizle"
+            aria-label="Aramayı ve filtreleri temizle"
             onClick={() => {
               search('');
               filter('all');
+              setPriority('all');
               setFind(false);
             }}
           >

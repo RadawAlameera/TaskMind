@@ -80,6 +80,16 @@ test('filterTasks filters by completion state and Turkish-aware search including
   assert.equal(filterTasks(tasks, 'mert', 'open')[0].id, '1');
   assert.equal(filterTasks(tasks, 'odası a', 'open')[0].id, '1');
   assert.equal(filterTasks(tasks, 'mert@ofis.com', 'open')[0].id, '1');
+  const mixed: Task[] = [
+    ...tasks,
+    { ...tasks[0], id: '3', priority: 'medium' },
+    { ...tasks[0], id: '4', completed: true },
+  ];
+  assert.deepEqual(filterTasks(mixed, 'istemci', 'open', 'high'), [mixed[0]]);
+  assert.deepEqual(filterTasks(mixed, '', 'completed', 'high'), [mixed[3]]);
+  assert.deepEqual(filterTasks(mixed, 'mert', 'all', 'low'), []);
+  assert.deepEqual(filterTasks(mixed, '', 'all', 'medium'), [mixed[2]]);
+  assert.deepEqual(filterTasks(mixed, '', 'all', 'all').map(t => t.id), ['1', '2', '3', '4']);
 });
 
 test('getSubtaskProgress counts completed subtasks', () => {

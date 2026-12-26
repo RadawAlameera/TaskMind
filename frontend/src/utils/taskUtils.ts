@@ -97,9 +97,11 @@ export function filterTasks(
   tasks: Task[],
   query: string,
   status: TaskFilterStatus,
+  priority: Priority | 'all' = 'all',
 ): Task[] {
   const normalizedQuery = query.trim().toLocaleLowerCase('tr');
   return tasks.filter((task) => {
+    if (priority !== 'all' && task.priority !== priority) return false;
     if (status === 'open' && task.completed) return false;
     if (status === 'completed' && !task.completed) return false;
     if (!normalizedQuery) return true;

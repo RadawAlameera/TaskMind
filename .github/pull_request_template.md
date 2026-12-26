@@ -22,7 +22,7 @@
 - Kullanılan araç <!-- Kullanılmadıysa belirtin. -->
 - Amaç <!-- Kod, test, doküman veya inceleme. -->
 - Doğrulama ve yapılan düzeltmeler
-- [Kullanım günlüğü](https://github.com/aimniv/TaskMind/blob/main/docs/ai-usage-log.md) kaydı <!-- Örneğin K7. -->
+- [Kullanım günlüğü](https://github.com/RadawAlameera/TaskMind/blob/main/docs/ai-usage-log.md) kaydı <!-- Örneğin K7. -->
 
 ## Kendi incelemem
 

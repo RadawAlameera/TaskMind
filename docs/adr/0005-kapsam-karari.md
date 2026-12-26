@@ -10,7 +10,7 @@ Ofis arayüzü taslağında Gmail gelen kutusu vardı. TaskMind’e uyarlanan s�
 
 ## Karar
 
-[22 Aralık değişikliğinde](https://github.com/aimniv/TaskMind/commit/f748c05) Gmail paneli, posta kutusu istemcisi, erişim kapsamı, ilgili testler ve takvim bileşeni kaynak koddan çıkarıldı. Görevlerin tarih ve saat alanları ile Pano ve Ayrıntılar görünümleri korundu. Google kimlik doğrulaması ve uygulamanın doğrulama e-postaları, posta kutusu okumadan bağımsızdır.
+[22 Aralık değişikliğinde](https://github.com/RadawAlameera/TaskMind/commit/f748c05) Gmail paneli, posta kutusu istemcisi, erişim kapsamı, ilgili testler ve takvim bileşeni kaynak koddan çıkarıldı. Görevlerin tarih ve saat alanları ile Pano ve Ayrıntılar görünümleri korundu. Google kimlik doğrulaması ve uygulamanın doğrulama e-postaları, posta kutusu okumadan bağımsızdır.
 
 | Alternatif | Neden seçilmedi? |
 |---|---|

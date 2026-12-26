@@ -25,7 +25,7 @@ Görev eklerken başlık, tarih ve önceliği tek tek doldurma ihtiyacını azal
 
 ## Kullanılan diller ve kod dağılımı
 
-[GitHub’ın dil istatistikleri](https://api.github.com/repos/aimniv/TaskMind/languages) [6c86bbb](https://github.com/RadawAlameera/TaskMind/tree/6c86bbb) sürümünde toplam **248.241 bayt** kod gösteriyor. Her dilin payı, o dildeki kodun bayt cinsinden boyutunun toplama bölünmesiyle hesaplandı.
+[GitHub’ın dil istatistikleri](https://api.github.com/repos/RadawAlameera/TaskMind/languages) [6c86bbb](https://github.com/RadawAlameera/TaskMind/tree/6c86bbb) sürümünde toplam **248.241 bayt** kod gösteriyor. Her dilin payı, o dildeki kodun bayt cinsinden boyutunun toplama bölünmesiyle hesaplandı.
 
 | Dil | Kullanım alanı | Boyut (bayt) | Kod payı |
 | --- | --- | ---: | ---: |
@@ -38,7 +38,7 @@ Görev eklerken başlık, tarih ve önceliği tek tek doldurma ihtiyacını azal
 ## Özellikler
 
 - **Pano ve Ayrıntılar** görünümlerinde listeler oluşturma, görev ekleme, düzenleme, taşıma, tamamlama ve silme
-- Görevleri başlığa, sorumlu kişiye veya konuma göre arama ve tamamlanma durumuna göre filtreleme
+- Görevleri başlığa, sorumlu kişiye veya konuma göre arama ve tamamlanma durumu ile önceliğe göre filtreleme
 - Öncelik, tarih ve saat belirleme, yaklaşan işleri ve geciken görevleri görme
 - Gemini yapılandırıldığında doğal dilden görev ekleme ve bir görev için 3–6 alt görev oluşturma
 - Kayıt, e-posta doğrulama, giriş, şifre sıfırlama ve JWT ile korunan kullanıcıya özel panolar
@@ -235,7 +235,7 @@ Google Gemini, görev metnini yapılandırılmış alanlara dönüştürür ve a
 
 ## Kod Kalitesi
 
-[TaskMind CI](https://github.com/RadawAlameera/TaskMind/actions/workflows/ci.yml) Ruff, pytest, pip-audit, frontend testleri, TypeScript kontrolü ve Docker derlemelerini çalıştırır. [SonarQube Cloud](https://sonarcloud.io/dashboard?id=aimniv_TaskMind) bağlantısı kaynak depo [aimniv/TaskMind](https://github.com/aimniv/TaskMind) için yapılan analizi gösterir.
+[TaskMind CI](https://github.com/RadawAlameera/TaskMind/actions/workflows/ci.yml) Ruff, pytest, pip-audit, frontend testleri, TypeScript kontrolü ve Docker derlemelerini çalıştırır. [SonarQube Cloud](https://sonarcloud.io/dashboard?id=aimniv_TaskMind) bağlantısı kaynak depo aimniv/TaskMind için yapılan analizi gösterir. Kaynak depo artık gizli. [Aktarılan sürüm](https://github.com/RadawAlameera/TaskMind/commit/f348e4b9f680d01bcbfcbeb6ab688431b62ff9bb) bu depoda incelenebilir.
 
 ### Kaynak deponun SonarQube Cloud sonuçları
 
