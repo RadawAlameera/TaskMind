@@ -1,5 +1,8 @@
 name: TaskMind CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,7 +18,17 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: ruff check .
-      - run: python -m pytest tests --cov=app --cov-report=term --cov-report=xml
+      - name: Backend testleri ve kapsam
+        shell: bash
+        run: |
+          python -m pytest tests -q --cov=app --cov-report=term --cov-report=xml | tee "$RUNNER_TEMP/pytest.txt"
+      - name: Pytest özetini göster
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/pytest.txt"; then
+            echo '### Backend testleri ve kapsam' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(TOTAL +[0-9]|[0-9]+ (passed|failed|error))' "$RUNNER_TEMP/pytest.txt" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - run: pip-audit
   frontend:
     runs-on: ubuntu-latest
@@ -28,7 +41,17 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - run: npm test
+      - name: Arayüz testleri
+        shell: bash
+        run: |
+          node --test --test-reporter=tap src/utils/*.test.ts | tee "$RUNNER_TEMP/frontend.txt"
+      - name: Node test özetini göster
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/frontend.txt"; then
+            echo '### Arayüz testleri' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^# (tests|pass|fail|skipped) [0-9]+' "$RUNNER_TEMP/frontend.txt" | sed 's/^# /    /' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - run: npm run lint
       - run: npm run build
   docker:
