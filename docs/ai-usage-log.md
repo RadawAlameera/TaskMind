@@ -84,6 +84,10 @@ OpenAI Codex, görev önceliğini arama ve tamamlanma durumuyla birlikte süzen 
 
 Codex mevcut filtre testine birleşik seçim, boş sonuç ve sıralamanın korunması kontrollerini ekledi. Beş frontend testi, TypeScript denetimi ve Vite derlemesi geçti. Görünümler arası geçiş tarayıcıda henüz sınanmadı.
 
+## K10 · Test sonuçlarının incelenmesi
+
+OpenAI Codex, GitHub Actions iş akışına elle başlatma seçeneği ve test özetleri ekledi. README üzerinden testlere, birleştirilen PR’lara ve commit geçmişine erişim sağladı. Yerel test sonuçları ile GitHub üzerinde çalıştırılan işlerin sonuçları ayrı gösterilir.
+
 ## Gizlilik ve doğrulama
 
 Günlüğe parola, API anahtarı veya bağlantı belirteci yazılmadı. Yerel `.env` Git tarafından yok sayılır. [Test ve doğrulama notları](dogrulama.md) yerel sonuçları ve doğrulanamayan dış hizmetleri ayırır.

@@ -1,5 +1,9 @@
 # Yerel doğrulama
 
+## Öncelik filtresi eklendikten sonra
+
+[887242f sürümünün](https://github.com/RadawAlameera/TaskMind/commit/887242f) uygulama kodu yeni CI komutlarıyla yerel olarak sınandı. Pytest sonucu `36 passed, 1 warning in 19.51s` oldu. Uygulama kapsamı %99 çıktı. Ruff, beş Node testi, TypeScript ve Vite derlemesi geçti. Filtrenin arama ve görev durumuyla birlikte çalışması birim testinde kontrol edildi. İki görünüm arasında geçiş tarayıcıda denenmedi.
+
 ## Gerçek sunucular
 
 Uvicorn ile SQLite ve Vite birlikte çalıştırıldı. Tarayıcıda ZIP’ten alınan React formuyla kayıt, yerel doğrulama bağlantısı, giriş, pano, liste, görev ve şifre sıfırlama denendi. Sayfa yenilendiğinde görev tekrar yüklendi. İstemci kimliği boşken Google düğmesi görünmedi.
