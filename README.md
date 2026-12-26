@@ -1,5 +1,7 @@
 # TaskMind - Yapay Zeka Destekli Görev Yöneticisi
 
+[Kurulum](#kurulum-ve-çalıştırma) · [Testler](#testler) · [GitHub Actions](https://github.com/RadawAlameera/TaskMind/actions/workflows/ci.yml) · [Birleştirilen PR’lar](https://github.com/RadawAlameera/TaskMind/pulls?q=is%3Apr+is%3Amerged) · [Commit geçmişi](https://github.com/RadawAlameera/TaskMind/commits/main/)
+
 [Yapay zekâ kullanım günlüğü](docs/ai-usage-log.md) · [Mimari karar kayıtları](docs/adr/README.md) · [Doğrulama notları](docs/dogrulama.md)
 
 ## Proje Hakkında
@@ -183,6 +185,8 @@ Google kimlik doğrulama testlerinde sağlayıcının yanıtı taklit edildi. Bu
 
 ## Testler
 
+Aşağıdaki tablo yerel ölçümleri gösterir. GitHub üzerinde çalışan testleri incelemek için [TaskMind CI](https://github.com/RadawAlameera/TaskMind/actions/workflows/ci.yml) sayfasında ilgili commitin çalıştırma kaydını açın. Özet sayfasında backend kapsamı ve arayüz test sayıları yer alır. Çalıştırma kaydı bulunmayan sürümlerde CI sonucu doğrulanmamıştır.
+
 | Kontrol | Yerel sonuç |
 |---|---|
 | Backend · pytest | **36 test geçti**, 1 uyarı |
@@ -193,7 +197,7 @@ Google kimlik doğrulama testlerinde sağlayıcının yanıtı taklit edildi. Bu
 ```text
 Name     Stmts   Miss  Cover
 TOTAL      724      7    99%
-36 passed, 1 warning in 28.06s
+36 passed, 1 warning in 19.51s
 ```
 
 Uyarı Starlette test istemcisinin HTTPX desteğiyle ilgilidir. Yerel doğrulama iletisiyle kayıt, giriş, şifre sıfırlama ve görev kaydı ayrıca test edildi.
